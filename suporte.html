@@ -1,67 +1,214 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suporte — Zox Code</title>
-<style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Suporte — Zox Code</title><meta name="theme-color" content="#0a1a45"><style>
 :root{--bg:#0f0f0f;--s1:#1a1a1a;--s2:#242424;--bd:#333;--tx:#fff;--t2:#c0c0c0;--t3:#808080;--ac:#0066ff}
-*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
-.top{padding:.9rem 1.5rem;background:linear-gradient(135deg,#050507,#0a1a45);border-bottom:1px solid var(--bd);font-weight:700}.top small{color:var(--t2);font-weight:400;margin-left:.5rem}
-.wrap{max-width:720px;margin:0 auto;padding:1.4rem}h1{font-size:1.5rem;margin:.6rem 0 .3rem}.sub{color:var(--t2);margin-bottom:1.2rem;font-size:.92rem}
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:1.2rem;margin-bottom:1rem}.card h3{margin-bottom:.6rem}
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;height:100dvh}
+.top{flex:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.8rem 1.2rem;background:linear-gradient(135deg,#050507,#0a1a45);border-bottom:1px solid var(--bd)}
+.top b{flex:1;min-width:150px;font-size:1.05rem}.top small{display:block;font-weight:400;color:var(--t2);font-size:.75rem}
+.btn{border:1px solid var(--bd);background:var(--s2);color:var(--tx);padding:.55rem .9rem;border-radius:10px;cursor:pointer;font:inherit;font-size:.85rem;font-weight:600}
+.btn.p{background:linear-gradient(135deg,#0066ff,#0040ff);border:0;padding:.75rem 1.3rem}.btn.on{border-color:var(--ac);color:var(--ac)}.btn:disabled{opacity:.55}
+.main{flex:1;min-height:0;display:flex;gap:1rem;width:100%;max-width:1150px;margin:0 auto;padding:1rem}
+.side{width:340px;flex:none;overflow:auto}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;background:var(--s1);border:1px solid var(--bd);border-radius:14px}
+.ch-h{flex:none;display:flex;align-items:center;gap:.6rem;padding:.75rem 1rem;border-bottom:1px solid var(--bd)}
+.ch-h .ttl{flex:1;min-width:0;display:flex;flex-direction:column}.ch-h .ttl b{color:var(--ac)}.ch-h .ttl span{font-size:.85rem;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-h>b{flex:1}.bk{display:none}
+.msgs{flex:1;min-height:0;overflow:auto;padding:1rem;overscroll-behavior:contain}
+.ch-f{flex:none;padding:.7rem;border-top:1px solid var(--bd)}
+.closed{padding:.9rem 1rem;border-radius:12px;background:rgba(139,147,167,.12);border:1px solid rgba(139,147,167,.4);font-size:.9rem;line-height:1.5}.closed a{color:#7db3ff}
+.o{background:var(--s1);border:1px solid var(--bd);border-radius:14px;margin-bottom:.6rem;cursor:pointer;transition:.2s}.o:hover{border-color:#444}.o.sel{border-color:var(--ac)}
+.oh{display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem .2rem}.id{font-weight:700;color:var(--ac);flex:1}
+.pv{padding:0 1rem .8rem;display:flex;flex-direction:column;font-size:.88rem;min-width:0}.pv span{color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd{min-width:20px;height:20px;border-radius:10px;background:var(--ac);font:700 .72rem/20px sans-serif;text-align:center;padding:0 6px}
+.pill{padding:.22rem .65rem;border-radius:20px;font-size:.72rem;font-weight:700;border:1px solid;white-space:nowrap}
+.em{text-align:center;padding:2.5rem 1rem;color:var(--t3);line-height:1.7}.em.big{margin:auto;font-size:1rem}
 label{display:block;font-size:.78rem;color:var(--t2);margin:.8rem 0 .3rem}
-input,textarea{width:100%;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font:inherit;font-size:.9rem}
-textarea{min-height:100px;resize:vertical}input:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,102,255,.2)}
-.btn{border:1px solid var(--bd);background:var(--s2);color:var(--tx);padding:.7rem 1.1rem;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;margin-top:1rem}
-.btn.p{background:linear-gradient(135deg,#0066ff,#0040ff);border:0}.btn:disabled{opacity:.55}
-.msg{color:#e5484d;font-size:.85rem;margin-top:.7rem;min-height:1em}.ok{color:#22c55e}
-.pill{padding:.2rem .65rem;border-radius:20px;font-size:.74rem;font-weight:700;border:1px solid}
-.b{display:flex;margin-bottom:.5rem}.b div{max-width:82%;padding:.6rem .85rem;border-radius:12px;background:var(--s2);white-space:pre-wrap;word-break:break-word;font-size:.92rem}
-.b.me{justify-content:flex-end}.b.me div{background:#0b3d91}.b small{display:block;color:var(--t3);font-size:.7rem;margin-top:.25rem}
-.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1;min-width:200px}
-</style></head><body>
-<div class="top">🔧 Central de Suporte<small>Zox Code</small></div>
-<div class="wrap" id="app"></div>
-<script>
-var CFG={supabaseUrl:'https://kgsjuosvkgkpbiioovyt.supabase.co',supabaseKey:'sb_publishable_9mgod_MZQ3QNGDs6d6RErg_ahL_xSqj'};
-var $=function(s){return document.querySelector(s)},app=$('#app'),cur=null,poll=null;
-var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var ST={aberto:['Aberto','#f5a524'],andamento:['Em andamento','#0066ff'],resolvido:['Resolvido','#22c55e']};
-function rpc(n,b){return fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:CFG.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw r;return r.json()})}
-function saved(){try{return JSON.parse(localStorage.getItem('zox_tk')||'null')}catch(e){return null}}
-function home(){
-  clearInterval(poll);cur=null;var s=saved();
-  app.innerHTML='<h1>Como podemos ajudar?</h1><p class="sub">Abra um ticket e acompanhe a resposta por aqui.</p>'+
-  (s?'<div class="card"><h3>Seu último ticket</h3><b>'+esc(s.id)+'</b><br><button class="btn p" id="go">Continuar conversa</button></div>':'')+
-  '<div class="card"><h3>🎫 Abrir ticket</h3><div class="row"><div><label>Nome</label><input id="n" maxlength="80"></div><div><label>E-mail</label><input id="e" type="email" maxlength="120"></div></div>'+
-  '<label>Discord (opcional)</label><input id="d" maxlength="60"><label>Assunto</label><input id="a" maxlength="120"><label>Descreva o problema</label><textarea id="m" maxlength="4000"></textarea>'+
-  '<button class="btn p" id="ct">Enviar ticket</button><p class="msg" id="cm"></p></div>'+
-  '<div class="card"><h3>🔎 Acompanhar ticket</h3><div class="row"><div><label>Protocolo</label><input id="ti" placeholder="SUPP-XXXXXX"></div><div><label>E-mail usado</label><input id="te" type="email"></div></div>'+
-  '<button class="btn" id="tb">Abrir</button><p class="msg" id="tm"></p></div>';
-  if(s)$('#go').onclick=function(){openT(s.id,s.email)};
-  $('#ct').onclick=create;$('#tb').onclick=function(){openT($('#ti').value,$('#te').value,'#tm')}
+input.f,textarea.f{width:100%;padding:.7rem .85rem;border-radius:10px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font:inherit;font-size:16px}
+input.f:focus,textarea.f:focus,.zc-bar textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,102,255,.2)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
+.msg{color:#ff8a8d;font-size:.85rem;margin-top:.7rem;min-height:1em}.hint{color:var(--t3);font-size:.8rem;margin-top:.8rem}.btn.p{margin-top:1rem}
+@media(max-width:860px){.main{padding:.5rem;gap:0}.side{width:100%}.chat{display:none}body.in .side{display:none}body.in .chat{display:flex}.bk{display:inline-block}.top{padding:.6rem .8rem}.top .btn{padding:.5rem .7rem}}
+
+.zc-b{display:flex;margin-bottom:.45rem}.zc-b>div{max-width:min(84%,520px);padding:.5rem .75rem;border-radius:14px 14px 14px 4px;background:var(--s2);word-break:break-word;font-size:.92rem;line-height:1.45}
+.zc-b.me{justify-content:flex-end}.zc-b.me>div{background:#0b3d91;border-radius:14px 14px 4px 14px}
+.zc-b small{display:block;color:rgba(255,255,255,.5);font-size:.68rem;margin-top:.25rem}
+.zc-t{white-space:pre-wrap}.zc-t a{color:#7db3ff}
+.zc-img{display:block;max-width:100%;max-height:260px;border-radius:10px;cursor:zoom-in;margin-bottom:.3rem}
+.zc-b audio{display:block;width:min(260px,100%);height:40px;margin-bottom:.2rem}
+.zc-file{display:flex;align-items:center;gap:.5rem;padding:.5rem .65rem;border-radius:10px;background:rgba(0,0,0,.25);color:#fff;text-decoration:none;margin-bottom:.3rem}
+.zc-file span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zc-file small{margin:0}
+.zc-lb{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:1rem;cursor:zoom-out}.zc-lb img{max-width:100%;max-height:100%;border-radius:8px}
+.zc-bar{display:flex;gap:.4rem;align-items:flex-end}
+.zc-bar textarea{flex:1;min-width:0;min-height:42px;max-height:140px;resize:none;padding:.65rem .85rem;border-radius:21px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font:inherit;font-size:16px;line-height:1.3}
+.zc-ib{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--bd);background:var(--s2);color:var(--tx);display:grid;place-items:center;cursor:pointer;font-size:1.05rem;padding:0}
+.zc-go{background:var(--ac);border:0}
+.zc-rec{display:flex;align-items:center;gap:.7rem;padding:.2rem}.zc-dot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:zcp 1s infinite}.zc-hint{flex:1;color:var(--t3);font-size:.85rem}@keyframes zcp{50%{opacity:.25}}
+.zc-rec[hidden],.zc-bar[hidden],.zc-prev[hidden]{display:none}
+.zc-prev{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem}.zc-chip{display:inline-flex;align-items:center;gap:.4rem;max-width:100%;padding:.3rem .6rem;border-radius:16px;background:var(--s2);border:1px solid var(--bd);font-size:.8rem}
+.zc-chip button{border:0;background:none;color:var(--t3);cursor:pointer}
+.zc-msg{color:#ff8a8d;font-size:.8rem;min-height:1em;margin-top:.3rem}
+.zc-cmp.drag{outline:2px dashed var(--ac);outline-offset:4px;border-radius:12px}.zc-cmp.busy .zc-bar{opacity:.55;pointer-events:none}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body><div class="top"><b>🔧 Central de Suporte<small>Zox Code</small></b><button class="btn" data-go="home">🎫 Meus tickets</button><button class="btn p" style="margin:0" data-go="new">+ Novo ticket</button><button class="btn" data-go="track">🔎 Protocolo</button></div><div class="main"><div class="side" id="list"></div><div class="chat" id="pane"></div></div><script>
+var ZC=(function(){
+var CF={},B='ticket-files',MAX=10*1024*1024,chs={},rc=null;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function init(c){CF=c}
+function fs(n){n=+n||0;return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function ok(u){return typeof u==='string'&&u.indexOf(CF.url+'/storage/v1/object/public/'+B+'/')===0}
+function tm(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
+function dur(n){n=n|0;return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
+function lk(t){return E(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')}
+function kind(t){t=t||'';return t.indexOf('image/')===0?'image':t.indexOf('audio/')===0?'audio':'file'}
+function bubble(m,mine,who){
+  var c='',u=ok(m.file_url)?E(m.file_url):'';
+  if(u&&m.kind==='image')c+='<img class="zc-img" src="'+u+'" alt="'+E(m.file_name)+'" loading="lazy">';
+  else if(u&&m.kind==='audio')c+='<audio controls preload="metadata" src="'+u+'"></audio>';
+  else if(u)c+='<a class="zc-file" href="'+u+'" target="_blank" rel="noopener" download="'+E(m.file_name)+'">📎<span>'+E(m.file_name||'arquivo')+'</span><small>'+fs(m.file_size)+'</small></a>';
+  if(m.body)c+='<div class="zc-t">'+lk(m.body)+'</div>';
+  return '<div class="zc-b'+(mine?' me':'')+'"><div>'+c+'<small>'+E(who)+' • '+tm(m.at||m.created_at)+'</small></div></div>'
+}
+document.addEventListener('click',function(e){var i=e.target.closest&&e.target.closest('.zc-img');if(!i)return;var o=document.createElement('div');o.className='zc-lb';o.innerHTML='<img src="'+i.src+'" alt="">';o.onclick=function(){o.remove()};document.body.appendChild(o)});
+function shrink(f){return new Promise(function(res){
+  if(f.type.indexOf('image/')!==0||f.type==='image/gif'||f.size<400000)return res(f);
+  var im=new Image(),u=URL.createObjectURL(f);
+  im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(function(b){res(b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f)},'image/jpeg',.85)};
+  im.onerror=function(){res(f)};im.src=u})}
+function upload(f,tid){
+  return shrink(f).then(function(g){
+    var ex=(g.name.match(/\.[A-Za-z0-9]{1,5}$/)||[''])[0].toLowerCase(),p=tid+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+ex,
+    h={apikey:CF.key,'Content-Type':(g.type||'application/octet-stream').split(';')[0]};
+    if(CF.token&&CF.token())h.Authorization='Bearer '+CF.token();
+    return fetch(CF.url+'/storage/v1/object/'+B+'/'+p,{method:'POST',headers:h,body:g}).then(function(r){if(!r.ok)throw r;return{url:CF.url+'/storage/v1/object/public/'+B+'/'+p,name:g.name,size:g.size,type:g.type}})})
+}
+function composer(root,o){
+  root.className=(root.className||'')+' zc-cmp';
+  root.innerHTML='<div class="zc-prev" hidden></div><div class="zc-rec" hidden><button class="zc-ib" data-k="cancel" title="Cancelar">🗑</button><span class="zc-dot"></span><b class="zc-tm">0:00</b><span class="zc-hint">Gravando…</span><button class="zc-ib zc-go" data-k="stop" title="Enviar áudio">➤</button></div><div class="zc-bar"><label class="zc-ib" title="Anexar arquivo"><input type="file" multiple hidden accept="image/*,audio/*,.pdf,.zip,.txt,.doc,.docx,.xls,.xlsx">📎</label><textarea rows="1" maxlength="4000" placeholder="Escreva uma mensagem…"></textarea><button class="zc-ib" data-k="mic" title="Gravar áudio">🎤</button><button class="zc-ib zc-go" data-k="send" title="Enviar">➤</button></div><div class="zc-msg"></div>';
+  var q=function(s){return root.querySelector(s)},ta=q('textarea'),pv=q('.zc-prev'),fi=q('input[type=file]'),ms=q('.zc-msg'),files=[],busy=false,rec=null;
+  function note(t){ms.textContent=t||''}
+  function drawPrev(){pv.hidden=!files.length;pv.innerHTML=files.map(function(f,i){return '<span class="zc-chip">'+(kind(f.type)==='image'?'🖼':kind(f.type)==='audio'?'🎵':'📎')+' '+E(f.name)+' <button data-rm="'+i+'" aria-label="Remover">✕</button></span>'}).join('')}
+  function add(l){Array.prototype.forEach.call(l,function(f){if(f.size>MAX){note('"'+f.name+'" passa de 10 MB.');return}files.push(f)});drawPrev()}
+  fi.onchange=function(){add(fi.files);fi.value=''};
+  pv.onclick=function(e){var b=e.target.closest('[data-rm]');if(b){files.splice(+b.dataset.rm,1);drawPrev()}};
+  ta.onpaste=function(e){var l=e.clipboardData&&e.clipboardData.files;if(l&&l.length){e.preventDefault();add(l)}};
+  root.ondragover=function(e){e.preventDefault();root.classList.add('drag')};root.ondragleave=function(){root.classList.remove('drag')};
+  root.ondrop=function(e){e.preventDefault();root.classList.remove('drag');if(e.dataTransfer.files.length)add(e.dataTransfer.files)};
+  ta.oninput=function(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'};
+  ta.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();go()}};
+  function go(){
+    var t=ta.value.trim();if(busy||(!t&&!files.length))return;busy=true;root.classList.add('busy');note(files.length?'Enviando anexo…':'');
+    var list=files.slice(),ch=Promise.resolve();
+    if(!list.length)ch=o.send({body:t,kind:'text'});
+    else list.forEach(function(f,i){ch=ch.then(function(){return upload(f,o.tid()).then(function(u){return o.send({body:i===0?t:'',kind:kind(u.type),file_url:u.url,file_name:u.name,file_size:u.size})})})});
+    ch.then(function(){ta.value='';ta.style.height='';files=[];drawPrev();note('')}).catch(function(e){note(e&&e.msg?e.msg:'Falha ao enviar. Tente novamente.')}).then(function(){busy=false;root.classList.remove('busy')})
+  }
+  function mime(){var l=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];for(var i=0;i<l.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(l[i]))return l[i];return''}
+  function startRec(){
+    if(busy)return;
+    if(!navigator.mediaDevices||!window.MediaRecorder){note('Seu navegador não suporta gravação de áudio.');return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      var mt=mime(),r=new MediaRecorder(st,mt?{mimeType:mt}:{}),ch=[],t0=Date.now(),iv;
+      rec={r:r,send:false};
+      r.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
+      r.onstop=function(){clearInterval(iv);st.getTracks().forEach(function(t){t.stop()});q('.zc-rec').hidden=true;q('.zc-bar').hidden=false;
+        var send=rec.send,d=Math.round((Date.now()-t0)/1000);rec=null;if(!send||!ch.length)return;
+        var ty=(r.mimeType||mt||'audio/webm').split(';')[0],ex=ty.indexOf('mp4')>0?'m4a':ty.indexOf('ogg')>0?'ogg':'webm',f=new File([new Blob(ch,{type:ty})],'audio-'+Date.now()+'.'+ex,{type:ty});
+        if(f.size>MAX){note('Áudio muito grande.');return}
+        busy=true;root.classList.add('busy');note('Enviando áudio…');
+        upload(f,o.tid()).then(function(u){return o.send({body:'',kind:'audio',file_url:u.url,file_name:u.name,file_size:u.size,duration:d})}).then(function(){note('')}).catch(function(e){note(e&&e.msg?e.msg:'Falha ao enviar o áudio.')}).then(function(){busy=false;root.classList.remove('busy')})};
+      q('.zc-bar').hidden=true;q('.zc-rec').hidden=false;q('.zc-tm').textContent='0:00';
+      iv=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);q('.zc-tm').textContent=dur(s);if(s>=300&&rec){rec.send=true;r.stop()}},500);
+      r.start()
+    }).catch(function(){note('Permita o acesso ao microfone para gravar.')})
+  }
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k;
+    if(k==='send')go();else if(k==='mic')startRec();else if((k==='stop'||k==='cancel')&&rec){rec.send=k==='stop';rec.r.stop()}})
+}
+function sub(name,cb){
+  if(!window.supabase||chs[name])return;
+  try{rc=rc||window.supabase.createClient(CF.url,CF.key);chs[name]=rc.channel(name).on('broadcast',{event:'msg'},cb).subscribe()}catch(e){}
+}
+return{init:init,esc:E,bubble:bubble,composer:composer,sub:sub}
+})();
+
+var CFG={url:'https://kgsjuosvkgkpbiioovyt.supabase.co',key:'sb_publishable_9mgod_MZQ3QNGDs6d6RErg_ahL_xSqj'};ZC.init(CFG);
+var $=function(s){return document.querySelector(s)},E=ZC.esc;
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var T=ld('zox_tks',[]),seen=ld('zox_seen',{}),D={},cur='',built='';
+(function(){var o=ld('zox_tk',null);if(o&&o.id&&!T.some(function(x){return x.id===o.id})){T.push(o);sv('zox_tks',T)}})();
+var ST={aberto:['Aberto','#f5a524'],andamento:['Em andamento','#0066ff'],fechado:['Fechado','#8b93a7']};
+function rpc(n,b){return fetch(CFG.url+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw r;return r.json()})}
+function mail(id){var x=T.filter(function(t){return t.id===id})[0];return x?x.email:''}
+function adm(t){return t.messages.filter(function(m){return m.author==='admin'}).length}
+function unread(id){var t=D[id];return t?Math.max(0,adm(t)-(seen[id]||0)):0}
+function pill(s){return '<span class="pill" style="color:'+s[1]+';border-color:'+s[1]+'55;background:'+s[1]+'1a">'+s[0]+'</span>'}
+function badge(){var n=0;T.forEach(function(x){n+=unread(x.id)});document.title=(n?'('+n+') ':'')+'Suporte — Zox Code'}
+function getOne(id){return rpc('get_ticket',{tid:id,mail:mail(id)}).then(function(t){if(t)D[id]=t;return t}).catch(function(){})}
+function refreshOne(id){return getOne(id).then(function(){if(cur===id&&D[id]){seen[id]=adm(D[id]);sv('zox_seen',seen);updateChat()}drawList();badge()})}
+function subAll(){T.forEach(function(x){ZC.sub('ticket-'+x.id,function(){refreshOne(x.id)})})}
+function drawList(){
+  var L=T.slice().sort(function(a,b){var x=D[a.id],y=D[b.id];return((y&&y.updated_at)||'')>((x&&x.updated_at)||'')?1:-1});
+  $('#list').innerHTML=L.length?L.map(function(x){var t=D[x.id];
+    if(!t)return '<div class="o" data-id="'+E(x.id)+'"><div class="oh"><span class="id">'+E(x.id)+'</span></div><div class="pv"><span>Carregando…</span></div></div>';
+    var l=t.messages[t.messages.length-1],p=!l?'':l.kind==='image'?'📷 Foto':l.kind==='audio'?'🎤 Áudio':l.kind==='file'?'📎 '+(l.file_name||'Arquivo'):l.body,u=unread(x.id);
+    return '<div class="o'+(cur===x.id?' sel':'')+'" data-id="'+E(x.id)+'"><div class="oh"><span class="id">'+E(x.id)+'</span>'+pill(ST[t.status]||ST.aberto)+(u?'<span class="bd">'+u+'</span>':'')+'</div><div class="pv"><b>'+E(t.subject)+'</b><span>'+E(p)+'</span></div></div>'}).join(''):
+    '<div class="em">Você ainda não tem tickets.<br>Toque em <b>Novo ticket</b> para pedir ajuda.</div>'
+}
+function pane(h){$('#pane').innerHTML=h;document.body.classList.add('in')}
+function home(){cur='';built='';document.body.classList.remove('in');$('#pane').innerHTML='<div class="em big">💬<br>Selecione um ticket<br>ou abra um novo.</div>';drawList()}
+function openTk(id){cur=id;built='';seen[id]=D[id]?adm(D[id]):0;sv('zox_seen',seen);buildChat();drawList();badge();refreshOne(id)}
+function buildChat(){
+  var t=D[cur];if(!t){pane('<div class="em">Carregando…</div>');return}
+  built=cur+(t.status==='fechado'?':c':':o');
+  pane('<div class="ch-h"><button class="btn bk" data-go="home" aria-label="Voltar">←</button><div class="ttl"><b>'+E(t.id)+'</b><span>'+E(t.subject)+'</span></div><span id="hp">'+pill(ST[t.status]||ST.aberto)+'</span><button class="btn" data-go="rm" title="Remover da minha lista">🗑</button></div><div class="msgs" id="msgs"></div><div class="ch-f" id="cf"></div>');
+  if(t.status==='fechado')$('#cf').innerHTML='<div class="closed">🔒 Este ticket foi <b>fechado</b> e não aceita novas mensagens. Se precisar de ajuda novamente, <a href="#" data-go="new">abra um novo ticket</a>.</div>';
+  else ZC.composer($('#cf'),{tid:function(){return cur},send:send});
+  fillMsgs(true)
+}
+function fillMsgs(force){
+  var m=$('#msgs'),t=D[cur];if(!m||!t)return;var near=force||m.scrollHeight-m.scrollTop-m.clientHeight<140;
+  m.innerHTML=t.messages.map(function(x){var me=x.author==='cliente';return ZC.bubble(x,me,me?'Você':'Suporte Zox Code')}).join('');
+  if(near)m.scrollTop=m.scrollHeight
+}
+function updateChat(){var t=D[cur];if(!t)return;if(built!==cur+(t.status==='fechado'?':c':':o'))return buildChat();fillMsgs(false);var h=$('#hp');if(h)h.innerHTML=pill(ST[t.status]||ST.aberto)}
+function send(m){
+  var id=cur;
+  return rpc('reply_ticket',{tid:id,mail:mail(id),msg:m.body||'',k:m.kind,furl:m.file_url||null,fname:m.file_name||null,fsize:m.file_size||null,dur:m.duration||null}).then(function(r){
+    if(r==='fechado'){refreshOne(id);throw{msg:'Este ticket foi fechado.'}}
+    if(r!=='ok')throw{};return refreshOne(id)})
+}
+function newForm(){
+  cur='';built='';var p=ld('zox_prof',{});
+  pane('<div class="ch-h"><button class="btn bk" data-go="home" aria-label="Voltar">←</button><b>🎫 Novo ticket</b></div><div class="msgs"><div class="row"><div><label>Nome</label><input class="f" id="n" maxlength="80" value="'+E(p.n)+'" autocomplete="name"></div><div><label>E-mail</label><input class="f" id="e" type="email" maxlength="120" value="'+E(p.e)+'" autocomplete="email"></div></div><label>Discord (opcional)</label><input class="f" id="d" maxlength="60" value="'+E(p.d)+'"><label>Assunto</label><input class="f" id="a" maxlength="120"><label>Descreva o problema</label><textarea class="f" id="m" maxlength="4000" rows="5"></textarea><p class="hint">Depois de enviar, você poderá anexar imagens, áudios e arquivos na conversa.</p><button class="btn p" id="ct">Enviar ticket</button><p class="msg" id="cm"></p></div>');
+  $('#ct').onclick=create;drawList()
 }
 function create(){
   var b=$('#ct'),o={name:$('#n').value.trim(),email:$('#e').value.trim(),discord:$('#d').value.trim(),subject:$('#a').value.trim(),message:$('#m').value.trim()};
   if(o.name.length<2||o.email.indexOf('@')<1||o.subject.length<3||o.message.length<5){$('#cm').textContent='Preencha nome, e-mail, assunto e a descrição.';return}
   b.disabled=true;$('#cm').textContent='Enviando…';
-  rpc('create_ticket',{t:o}).then(function(id){try{localStorage.setItem('zox_tk',JSON.stringify({id:id,email:o.email.toLowerCase()}))}catch(e){}openT(id,o.email)})
+  rpc('create_ticket',{t:o}).then(function(id){sv('zox_prof',{n:o.name,e:o.email,d:o.discord});T.push({id:id,email:o.email.toLowerCase()});sv('zox_tks',T);subAll();return getOne(id).then(function(){openTk(id)})})
    .catch(function(){b.disabled=false;$('#cm').textContent='Não foi possível enviar. Tente novamente.'})
 }
-function openT(id,mail,mid){
-  rpc('get_ticket',{tid:id,mail:mail}).then(function(t){
-    if(!t){if(mid)$(mid).textContent='Protocolo ou e-mail não conferem.';else home();return}
-    try{localStorage.setItem('zox_tk',JSON.stringify({id:t.id,email:mail.trim().toLowerCase()}))}catch(e){}
-    cur={id:t.id,email:mail};view(t);clearInterval(poll);poll=setInterval(refresh,8000)
-  }).catch(function(){if(mid)$(mid).textContent='Falha de conexão.'})
+function trackForm(){
+  cur='';built='';
+  pane('<div class="ch-h"><button class="btn bk" data-go="home" aria-label="Voltar">←</button><b>🔎 Acompanhar por protocolo</b></div><div class="msgs"><p class="hint" style="margin:0">Use o protocolo que você recebeu ao abrir o ticket e o mesmo e-mail.</p><div class="row"><div><label>Protocolo</label><input class="f" id="ti" placeholder="SUPP-XXXXXX" maxlength="20"></div><div><label>E-mail usado</label><input class="f" id="te" type="email"></div></div><button class="btn p" id="tb">Abrir ticket</button><p class="msg" id="tm"></p></div>');
+  $('#tb').onclick=function(){var id=$('#ti').value.trim().toUpperCase(),em=$('#te').value.trim().toLowerCase();
+    rpc('get_ticket',{tid:id,mail:em}).then(function(t){if(!t){$('#tm').textContent='Protocolo ou e-mail não conferem.';return}
+      if(!T.some(function(x){return x.id===t.id})){T.push({id:t.id,email:em});sv('zox_tks',T)}D[t.id]=t;subAll();openTk(t.id)}).catch(function(){$('#tm').textContent='Falha de conexão.'})};
+  drawList()
 }
-function refresh(){if(!cur||document.hidden)return;rpc('get_ticket',{tid:cur.id,mail:cur.email}).then(function(t){if(t)view(t)}).catch(function(){})}
-function view(t){
-  var keep=($('#r')||{}).value||'',s=ST[t.status]||ST.aberto;
-  app.innerHTML='<button class="btn" id="bk" style="margin:0 0 1rem">← Voltar</button><div class="card"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap"><b>'+esc(t.id)+' • '+esc(t.subject)+'</b><span class="pill" style="color:'+s[1]+';border-color:'+s[1]+'55;background:'+s[1]+'1a">'+s[0]+'</span></div><div style="margin-top:1rem">'+
-   t.messages.map(function(m){var me=m.author==='cliente';return '<div class="b'+(me?' me':'')+'"><div>'+esc(m.body)+'<small>'+(me?'Você':'Suporte Zox Code')+' • '+new Date(m.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</small></div></div>'}).join('')+'</div>'+
-   '<textarea id="r" placeholder="Escreva uma mensagem…" maxlength="4000"></textarea><button class="btn p" id="sd">Enviar</button><p class="msg" id="rm"></p></div>';
-  var r=$('#r');r.value=keep;$('#bk').onclick=home;
-  $('#sd').onclick=function(){var v=r.value.trim();if(!v)return;this.disabled=true;
-    rpc('reply_ticket',{tid:cur.id,mail:cur.email,msg:v}).then(function(){r.value='';refresh()}).catch(function(){$('#rm').textContent='Falha ao enviar.';$('#sd').disabled=false})}
-}
-home();
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]');
+  if(g){e.preventDefault();var k=g.dataset.go;
+    if(k==='home')home();else if(k==='new')newForm();else if(k==='track')trackForm();
+    else if(k==='rm'&&confirm('Remover este ticket da sua lista neste aparelho? (ele não é apagado)')){var id=cur;T=T.filter(function(x){return x.id!==id});delete D[id];sv('zox_tks',T);home()}
+    return}
+  var o=e.target.closest('#list [data-id]');if(o)openTk(o.dataset.id)
+});
+home();subAll();
+Promise.all(T.map(function(x){return getOne(x.id)})).then(function(){drawList();badge();if(!T.length)newForm()});
+setInterval(function(){if(!document.hidden&&cur)refreshOne(cur)},8000);
+setInterval(function(){if(document.hidden)return;T.forEach(function(x){if(x.id!==cur)getOne(x.id).then(function(){drawList();badge()})})},30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)T.forEach(function(x){refreshOne(x.id)})});
 </script></body></html>
