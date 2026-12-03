@@ -2435,5 +2435,24 @@ window.zoxDiscordName = function () {
 };
 })();
 </script>
+<style>
+.zs-fab{position:fixed;left:18px;bottom:18px;z-index:850;display:flex;align-items:center;gap:.5rem;padding:.75rem 1.1rem;border:0;border-radius:30px;background:linear-gradient(135deg,#0066ff,#0040ff);color:#fff;font:700 .92rem/1 -apple-system,'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,102,255,.45);transition:transform .2s}
+.zs-fab:hover{transform:translateY(-2px)}
+.zs-ov{position:fixed;inset:0;z-index:950;display:none;place-items:center;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);padding:1rem}
+.zs-ov.on{display:grid}
+.zs-bx{position:relative;width:min(760px,100%);height:min(88vh,780px);border-radius:16px;overflow:hidden;border:1px solid #333;background:#0f0f0f;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.zs-bx iframe{width:100%;height:100%;border:0}
+.zs-x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:1rem;cursor:pointer}
+@media(max-width:600px){.zs-ov{padding:0}.zs-bx{height:100%;border-radius:0}}
+</style>
+<button class="zs-fab" id="zsF" aria-label="Abrir suporte">💬 Suporte</button>
+<div class="zs-ov" id="zsO"><div class="zs-bx"><button class="zs-x" id="zsX" aria-label="Fechar">✕</button><iframe id="zsI" title="Suporte Zox Code"></iframe></div></div>
+<script>
+(function(){var f=document.getElementById('zsF'),o=document.getElementById('zsO'),i=document.getElementById('zsI');
+function op(){if(!i.src)i.src='suporte.html';o.classList.add('on')}function cl(){o.classList.remove('on')}
+f.onclick=op;document.getElementById('zsX').onclick=cl;o.addEventListener('click',function(e){if(e.target===o)cl()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cl()});
+if(location.hash==='#suporte')op()})();
+</script>
 </body>
 </html>
