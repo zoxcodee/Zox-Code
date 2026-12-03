@@ -66,6 +66,11 @@ input.f:focus,textarea.f:focus,.zc-bar textarea:focus{outline:0;border-color:var
 .zc-tt{flex:none;min-width:2.6em;text-align:right;font-size:.74rem;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8)}
 .zc-sp{flex:none;border:0;border-radius:10px;padding:.22rem .5rem;font-size:.7rem;font-weight:700;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
 .zc-er{flex-basis:100%;font-size:.76rem;color:#ffb4b6}.zc-er a{color:#fff;font-weight:700}
+
+.zc-trw{margin-top:.1rem}
+.zc-trb{border:0;background:none;color:#7db3ff;font:600 .78rem inherit;font-family:inherit;padding:.15rem 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.zc-b.me .zc-trb{color:#cfe2ff}.zc-trb:disabled{opacity:.6;cursor:default}
+.zc-trt{margin-top:.3rem;padding:.5rem .65rem;border-radius:10px;background:rgba(0,0,0,.25);font-size:.88rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body><div class="top"><b>🔧 Central de Suporte<small>Zox Code</small></b><button class="btn" data-go="home">🎫 Meus tickets</button><button class="btn p" style="margin:0" data-go="new">+ Novo ticket</button><button class="btn" data-go="track">🔎 Protocolo</button></div><div class="main"><div class="side" id="list"></div><div class="chat" id="pane"></div></div><script>
 var ZC=(function(){
 var CF={},B='ticket-files',MAX=10*1024*1024,chs={},rc=null;
@@ -79,10 +84,27 @@ function lk(t){return E(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target=
 function kind(t){t=t||'';return t.indexOf('image/')===0?'image':t.indexOf('audio/')===0?'audio':'file'}
 function wave(u){var h=0,i;for(i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))|0;var o='';for(i=0;i<30;i++){h=(h*1103515245+12345)|0;var v=(h>>>16)&255;o+='<i style="height:'+(18+Math.round(v/255*82))+'%"></i>'}return o}
 function player(u,d){return '<div class="zc-au" data-src="'+u+'" data-d="'+(+d||0)+'"><button type="button" class="zc-pl" aria-label="Reproduzir áudio"><svg class="i-p" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="i-s" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button><div class="zc-wv" role="slider" aria-label="Posição do áudio">'+wave(u)+'</div><span class="zc-tt">'+dur(d)+'</span><button type="button" class="zc-sp" aria-label="Velocidade">1x</button></div>'}
+
+/* ===== Transcrição de áudio (estilo WhatsApp) — usa a Edge Function 'transcribe' ===== */
+var TC={},TO={};
+function trh(u){var t=TC[u];
+  if(t)return '<div class="zc-trw"><button type="button" class="zc-trb" data-tr="'+u+'">'+(TO[u]?'Ocultar transcrição':'Ver transcrição')+'</button>'+(TO[u]?'<div class="zc-trt">'+E(t)+'</div>':'')+'</div>';
+  return '<div class="zc-trw"><button type="button" class="zc-trb" data-tr="'+u+'">Transcrever</button></div>'}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.zc-trb');if(!b)return;var u=b.dataset.tr,w=b.closest('.zc-trw');
+  if(!u||!ok(u))return;
+  if(TC[u]){TO[u]=!TO[u];w.outerHTML=trh(u);return}
+  b.disabled=true;b.textContent='Transcrevendo…';
+  fetch(CF.url+'/functions/v1/transcribe',{method:'POST',headers:{'Content-Type':'application/json',apikey:CF.key,Authorization:'Bearer '+CF.key},body:JSON.stringify({url:u})})
+    .then(function(r){return r.json()})
+    .then(function(j){if(!j||!j.text)throw 0;TC[u]=j.text;TO[u]=true;var n=document.querySelectorAll('.zc-trw');
+      n.forEach(function(x){var bb=x.querySelector('.zc-trb');if(bb&&bb.dataset.tr===u)x.outerHTML=trh(u)})})
+    .catch(function(){b.disabled=false;b.textContent='Falha. Tentar de novo'})
+});
 function bubble(m,mine,who){
   var c='',u=ok(m.file_url)?E(m.file_url):'';
   if(u&&m.kind==='image')c+='<img class="zc-img" src="'+u+'" alt="'+E(m.file_name)+'" loading="lazy">';
-  else if(u&&m.kind==='audio')c+=player(u,m.duration);
+  else if(u&&m.kind==='audio'){if(m.transcript)TC[u]=m.transcript;c+=player(u,m.duration)+trh(u)}
   else if(u)c+='<a class="zc-file" href="'+u+'" target="_blank" rel="noopener" download="'+E(m.file_name)+'">📎<span>'+E(m.file_name||'arquivo')+'</span><small>'+fs(m.file_size)+'</small></a>';
   if(m.body)c+='<div class="zc-t">'+lk(m.body)+'</div>';
   return '<div class="zc-b'+(mine?' me':'')+'"><div>'+c+'<small>'+E(who)+' • '+tm(m.at||m.created_at)+'</small></div></div>'
