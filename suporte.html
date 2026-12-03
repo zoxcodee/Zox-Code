@@ -48,6 +48,13 @@ input.f:focus,textarea.f:focus,.zc-bar textarea:focus{outline:0;border-color:var
 .zc-chip button{border:0;background:none;color:var(--t3);cursor:pointer}
 .zc-msg{color:#ff8a8d;font-size:.8rem;min-height:1em;margin-top:.3rem}
 .zc-cmp.drag{outline:2px dashed var(--ac);outline-offset:4px;border-radius:12px}.zc-cmp.busy .zc-bar{opacity:.55;pointer-events:none}
+.dlg-ov{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:1rem;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);opacity:0;transition:opacity .15s}.dlg-ov.on{opacity:1}
+.dlg{width:100%;max-width:400px;background:var(--s1);border:1px solid var(--bd);border-radius:18px;padding:1.6rem 1.5rem 1.3rem;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);transform:translateY(8px) scale(.97);transition:transform .15s}.dlg-ov.on .dlg{transform:none}
+.dlg-ic{width:54px;height:54px;margin:0 auto .9rem;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:rgba(0,102,255,.15);border:1px solid rgba(0,102,255,.4)}.dlg-ic.d{background:rgba(229,72,77,.14);border-color:rgba(229,72,77,.45)}
+.dlg h3{font-size:1.15rem;margin-bottom:.45rem}.dlg p{color:var(--t2);font-size:.92rem;line-height:1.5;margin-bottom:1.3rem}
+.dlg p code{background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:.1rem .45rem;color:var(--tx);font-size:.85rem}
+.dlg-bt{display:flex;gap:.6rem}.dlg-bt .btn{flex:1;padding:.7rem}
+.btn.dng{background:#e5484d;border:0;color:#fff;font-weight:700}.btn.dng:hover{background:#f0575c;box-shadow:0 6px 18px rgba(229,72,77,.4)}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body><div class="top"><b>🔧 Central de Suporte<small>Zox Code</small></b><button class="btn" data-go="home">🎫 Meus tickets</button><button class="btn p" style="margin:0" data-go="new">+ Novo ticket</button><button class="btn" data-go="track">🔎 Protocolo</button></div><div class="main"><div class="side" id="list"></div><div class="chat" id="pane"></div></div><script>
 var ZC=(function(){
 var CF={},B='ticket-files',MAX=10*1024*1024,chs={},rc=null;
@@ -103,14 +110,15 @@ function composer(root,o){
     ch.then(function(){ta.value='';ta.style.height='';files=[];drawPrev();note('')}).catch(function(e){note(e&&e.msg?e.msg:'Falha ao enviar. Tente novamente.')}).then(function(){busy=false;root.classList.remove('busy')})
   }
   function mime(){var l=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];for(var i=0;i<l.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(l[i]))return l[i];return''}
+  function boost(st){try{var AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),src=ac.createMediaStreamSource(st),g=ac.createGain(),c=ac.createDynamicsCompressor(),d=ac.createMediaStreamDestination();g.gain.value=2.5;c.threshold.value=-18;c.knee.value=24;c.ratio.value=4;c.attack.value=.005;c.release.value=.2;src.connect(g);g.connect(c);c.connect(d);if(ac.state==='suspended')ac.resume();return{stream:d.stream,close:function(){try{ac.close()}catch(e){}}}}catch(e){return{stream:st,close:function(){}}}}
   function startRec(){
     if(busy)return;
     if(!navigator.mediaDevices||!window.MediaRecorder){note('Seu navegador não suporta gravação de áudio.');return}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-      var mt=mime(),r=new MediaRecorder(st,mt?{mimeType:mt}:{}),ch=[],t0=Date.now(),iv;
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}}).then(function(st){
+      var mt=mime(),bz=boost(st),r=new MediaRecorder(bz.stream,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:128000})),ch=[],t0=Date.now(),iv;
       rec={r:r,send:false};
       r.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
-      r.onstop=function(){clearInterval(iv);st.getTracks().forEach(function(t){t.stop()});q('.zc-rec').hidden=true;q('.zc-bar').hidden=false;
+      r.onstop=function(){clearInterval(iv);st.getTracks().forEach(function(t){t.stop()});bz.close();q('.zc-rec').hidden=true;q('.zc-bar').hidden=false;
         var send=rec.send,d=Math.round((Date.now()-t0)/1000);rec=null;if(!send||!ch.length)return;
         var ty=(r.mimeType||mt||'audio/webm').split(';')[0],ex=ty.indexOf('mp4')>0?'m4a':ty.indexOf('ogg')>0?'ogg':'webm',f=new File([new Blob(ch,{type:ty})],'audio-'+Date.now()+'.'+ex,{type:ty});
         if(f.size>MAX){note('Áudio muito grande.');return}
@@ -198,11 +206,22 @@ function trackForm(){
       if(!T.some(function(x){return x.id===t.id})){T.push({id:t.id,email:em});sv('zox_tks',T)}D[t.id]=t;subAll();openTk(t.id)}).catch(function(){$('#tm').textContent='Falha de conexão.'})};
   drawList()
 }
+/* ===== Caixa de diálogo (substitui confirm/alert do navegador) ===== */
+function dlg(o,onOk){
+  var old=document.getElementById('dlg');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='dlg';ov.className='dlg-ov';
+  ov.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlg-ic'+(o.danger?' d':'')+'">'+(o.icon||(o.danger?'🗑':'ℹ️'))+'</div><h3 id="dlgT">'+E(o.title||'')+'</h3><p>'+(o.html||E(o.msg||''))+'</p><div class="dlg-bt">'+(o.cancel===false?'':'<button class="btn" data-d="0">'+E(o.cancel||'Cancelar')+'</button>')+'<button class="btn '+(o.danger?'dng':'p')+'" data-d="1">'+E(o.ok||'OK')+'</button></div></div>';
+  function fin(yes){document.removeEventListener('keydown',kd);ov.classList.remove('on');setTimeout(function(){ov.remove()},160);if(yes&&onOk)onOk()}
+  function kd(e){if(e.key==='Escape')fin(0)}
+  ov.addEventListener('click',function(e){if(e.target===ov)return fin(0);var b=e.target.closest('[data-d]');if(b)fin(b.dataset.d==='1')});
+  document.addEventListener('keydown',kd);document.body.appendChild(ov);
+  requestAnimationFrame(function(){ov.classList.add('on');var f=ov.querySelector(o.danger&&o.cancel!==false?'[data-d="0"]':'[data-d="1"]');if(f)f.focus()})
+}
 document.addEventListener('click',function(e){
   var g=e.target.closest('[data-go]');
   if(g){e.preventDefault();var k=g.dataset.go;
     if(k==='home')home();else if(k==='new')newForm();else if(k==='track')trackForm();
-    else if(k==='rm'&&confirm('Remover este ticket da sua lista neste aparelho? (ele não é apagado)')){var id=cur;T=T.filter(function(x){return x.id!==id});delete D[id];sv('zox_tks',T);home()}
+    else if(k==='rm'){var id=cur;dlg({danger:1,icon:'🗑',title:'Remover este ticket?',html:'O ticket <code>'+E(id)+'</code> sai da sua lista neste aparelho, mas <b>não é apagado</b>. Você pode acompanhá-lo de novo pelo protocolo.',ok:'Remover'},function(){T=T.filter(function(x){return x.id!==id});delete D[id];sv('zox_tks',T);home()})}
     return}
   var o=e.target.closest('#list [data-id]');if(o)openTk(o.dataset.id)
 });

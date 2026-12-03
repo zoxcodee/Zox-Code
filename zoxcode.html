@@ -297,14 +297,15 @@ function composer(root,o){
     ch.then(function(){ta.value='';ta.style.height='';files=[];drawPrev();note('')}).catch(function(e){note(e&&e.msg?e.msg:'Falha ao enviar. Tente novamente.')}).then(function(){busy=false;root.classList.remove('busy')})
   }
   function mime(){var l=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];for(var i=0;i<l.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(l[i]))return l[i];return''}
+  function boost(st){try{var AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),src=ac.createMediaStreamSource(st),g=ac.createGain(),c=ac.createDynamicsCompressor(),d=ac.createMediaStreamDestination();g.gain.value=2.5;c.threshold.value=-18;c.knee.value=24;c.ratio.value=4;c.attack.value=.005;c.release.value=.2;src.connect(g);g.connect(c);c.connect(d);if(ac.state==='suspended')ac.resume();return{stream:d.stream,close:function(){try{ac.close()}catch(e){}}}}catch(e){return{stream:st,close:function(){}}}}
   function startRec(){
     if(busy)return;
     if(!navigator.mediaDevices||!window.MediaRecorder){note('Seu navegador não suporta gravação de áudio.');return}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-      var mt=mime(),r=new MediaRecorder(st,mt?{mimeType:mt}:{}),ch=[],t0=Date.now(),iv;
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}}).then(function(st){
+      var mt=mime(),bz=boost(st),r=new MediaRecorder(bz.stream,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:128000})),ch=[],t0=Date.now(),iv;
       rec={r:r,send:false};
       r.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
-      r.onstop=function(){clearInterval(iv);st.getTracks().forEach(function(t){t.stop()});q('.zc-rec').hidden=true;q('.zc-bar').hidden=false;
+      r.onstop=function(){clearInterval(iv);st.getTracks().forEach(function(t){t.stop()});bz.close();q('.zc-rec').hidden=true;q('.zc-bar').hidden=false;
         var send=rec.send,d=Math.round((Date.now()-t0)/1000);rec=null;if(!send||!ch.length)return;
         var ty=(r.mimeType||mt||'audio/webm').split(';')[0],ex=ty.indexOf('mp4')>0?'m4a':ty.indexOf('ogg')>0?'ogg':'webm',f=new File([new Blob(ch,{type:ty})],'audio-'+Date.now()+'.'+ex,{type:ty});
         if(f.size>MAX){note('Áudio muito grande.');return}
