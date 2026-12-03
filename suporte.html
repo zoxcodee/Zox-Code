@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suporte — Zox Code</title>
+<style>
+:root{--bg:#0f0f0f;--s1:#1a1a1a;--s2:#242424;--bd:#333;--tx:#fff;--t2:#c0c0c0;--t3:#808080;--ac:#0066ff}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+.top{padding:.9rem 1.5rem;background:linear-gradient(135deg,#050507,#0a1a45);border-bottom:1px solid var(--bd);font-weight:700}.top small{color:var(--t2);font-weight:400;margin-left:.5rem}
+.wrap{max-width:720px;margin:0 auto;padding:1.4rem}h1{font-size:1.5rem;margin:.6rem 0 .3rem}.sub{color:var(--t2);margin-bottom:1.2rem;font-size:.92rem}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:1.2rem;margin-bottom:1rem}.card h3{margin-bottom:.6rem}
+label{display:block;font-size:.78rem;color:var(--t2);margin:.8rem 0 .3rem}
+input,textarea{width:100%;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font:inherit;font-size:.9rem}
+textarea{min-height:100px;resize:vertical}input:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,102,255,.2)}
+.btn{border:1px solid var(--bd);background:var(--s2);color:var(--tx);padding:.7rem 1.1rem;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;margin-top:1rem}
+.btn.p{background:linear-gradient(135deg,#0066ff,#0040ff);border:0}.btn:disabled{opacity:.55}
+.msg{color:#e5484d;font-size:.85rem;margin-top:.7rem;min-height:1em}.ok{color:#22c55e}
+.pill{padding:.2rem .65rem;border-radius:20px;font-size:.74rem;font-weight:700;border:1px solid}
+.b{display:flex;margin-bottom:.5rem}.b div{max-width:82%;padding:.6rem .85rem;border-radius:12px;background:var(--s2);white-space:pre-wrap;word-break:break-word;font-size:.92rem}
+.b.me{justify-content:flex-end}.b.me div{background:#0b3d91}.b small{display:block;color:var(--t3);font-size:.7rem;margin-top:.25rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1;min-width:200px}
+</style></head><body>
+<div class="top">🔧 Central de Suporte<small>Zox Code</small></div>
+<div class="wrap" id="app"></div>
+<script>
+var CFG={supabaseUrl:'https://kgsjuosvkgkpbiioovyt.supabase.co',supabaseKey:'sb_publishable_9mgod_MZQ3QNGDs6d6RErg_ahL_xSqj'};
+var $=function(s){return document.querySelector(s)},app=$('#app'),cur=null,poll=null;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var ST={aberto:['Aberto','#f5a524'],andamento:['Em andamento','#0066ff'],resolvido:['Resolvido','#22c55e']};
+function rpc(n,b){return fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:CFG.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw r;return r.json()})}
+function saved(){try{return JSON.parse(localStorage.getItem('zox_tk')||'null')}catch(e){return null}}
+function home(){
+  clearInterval(poll);cur=null;var s=saved();
+  app.innerHTML='<h1>Como podemos ajudar?</h1><p class="sub">Abra um ticket e acompanhe a resposta por aqui.</p>'+
+  (s?'<div class="card"><h3>Seu último ticket</h3><b>'+esc(s.id)+'</b><br><button class="btn p" id="go">Continuar conversa</button></div>':'')+
+  '<div class="card"><h3>🎫 Abrir ticket</h3><div class="row"><div><label>Nome</label><input id="n" maxlength="80"></div><div><label>E-mail</label><input id="e" type="email" maxlength="120"></div></div>'+
+  '<label>Discord (opcional)</label><input id="d" maxlength="60"><label>Assunto</label><input id="a" maxlength="120"><label>Descreva o problema</label><textarea id="m" maxlength="4000"></textarea>'+
+  '<button class="btn p" id="ct">Enviar ticket</button><p class="msg" id="cm"></p></div>'+
+  '<div class="card"><h3>🔎 Acompanhar ticket</h3><div class="row"><div><label>Protocolo</label><input id="ti" placeholder="SUPP-XXXXXX"></div><div><label>E-mail usado</label><input id="te" type="email"></div></div>'+
+  '<button class="btn" id="tb">Abrir</button><p class="msg" id="tm"></p></div>';
+  if(s)$('#go').onclick=function(){openT(s.id,s.email)};
+  $('#ct').onclick=create;$('#tb').onclick=function(){openT($('#ti').value,$('#te').value,'#tm')}
+}
+function create(){
+  var b=$('#ct'),o={name:$('#n').value.trim(),email:$('#e').value.trim(),discord:$('#d').value.trim(),subject:$('#a').value.trim(),message:$('#m').value.trim()};
+  if(o.name.length<2||o.email.indexOf('@')<1||o.subject.length<3||o.message.length<5){$('#cm').textContent='Preencha nome, e-mail, assunto e a descrição.';return}
+  b.disabled=true;$('#cm').textContent='Enviando…';
+  rpc('create_ticket',{t:o}).then(function(id){try{localStorage.setItem('zox_tk',JSON.stringify({id:id,email:o.email.toLowerCase()}))}catch(e){}openT(id,o.email)})
+   .catch(function(){b.disabled=false;$('#cm').textContent='Não foi possível enviar. Tente novamente.'})
+}
+function openT(id,mail,mid){
+  rpc('get_ticket',{tid:id,mail:mail}).then(function(t){
+    if(!t){if(mid)$(mid).textContent='Protocolo ou e-mail não conferem.';else home();return}
+    try{localStorage.setItem('zox_tk',JSON.stringify({id:t.id,email:mail.trim().toLowerCase()}))}catch(e){}
+    cur={id:t.id,email:mail};view(t);clearInterval(poll);poll=setInterval(refresh,8000)
+  }).catch(function(){if(mid)$(mid).textContent='Falha de conexão.'})
+}
+function refresh(){if(!cur||document.hidden)return;rpc('get_ticket',{tid:cur.id,mail:cur.email}).then(function(t){if(t)view(t)}).catch(function(){})}
+function view(t){
+  var keep=($('#r')||{}).value||'',s=ST[t.status]||ST.aberto;
+  app.innerHTML='<button class="btn" id="bk" style="margin:0 0 1rem">← Voltar</button><div class="card"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap"><b>'+esc(t.id)+' • '+esc(t.subject)+'</b><span class="pill" style="color:'+s[1]+';border-color:'+s[1]+'55;background:'+s[1]+'1a">'+s[0]+'</span></div><div style="margin-top:1rem">'+
+   t.messages.map(function(m){var me=m.author==='cliente';return '<div class="b'+(me?' me':'')+'"><div>'+esc(m.body)+'<small>'+(me?'Você':'Suporte Zox Code')+' • '+new Date(m.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</small></div></div>'}).join('')+'</div>'+
+   '<textarea id="r" placeholder="Escreva uma mensagem…" maxlength="4000"></textarea><button class="btn p" id="sd">Enviar</button><p class="msg" id="rm"></p></div>';
+  var r=$('#r');r.value=keep;$('#bk').onclick=home;
+  $('#sd').onclick=function(){var v=r.value.trim();if(!v)return;this.disabled=true;
+    rpc('reply_ticket',{tid:cur.id,mail:cur.email,msg:v}).then(function(){r.value='';refresh()}).catch(function(){$('#rm').textContent='Falha ao enviar.';$('#sd').disabled=false})}
+}
+home();
+</script></body></html>
