@@ -140,15 +140,15 @@ function shell(){
     $('#app').innerHTML='<div class="lg"><img src="'+LOGO+'" alt="Zox Code"><h2>Painel Admin</h2><input id="le" type="email" placeholder="E-mail" autocomplete="username"><input id="lp" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn p" id="lb">Entrar</button><p id="lm"></p></div>';
     $('#lb').onclick=login;$('#lp').onkeydown=function(e){if(e.key==='Enter')login()};return
   }
-  $('#app').innerHTML='<div class="top"><img src="'+LOGO+'" alt=""><b>Painel<small>Zox Code • Admin</small></b><button class="btn on" data-v="o">Pedidos</button><button class="btn" data-v="p">Pagamentos</button><button class="btn" data-v="g">Produtos</button><button class="btn" data-v="r">Avaliações</button><button class="btn" data-v="s">Suporte</button><button class="btn" id="rf" title="Atualizar">↻</button>'+(SB?'<button class="btn" id="lo">Sair</button>':'')+'</div>'+
+  $('#app').innerHTML='<div class="top"><img src="'+LOGO+'" alt=""><b>Painel<small>Zox Code • Admin</small></b><button class="btn on" data-v="o">Pedidos</button><button class="btn" data-v="p">Pagamentos</button><button class="btn" data-v="g">Produtos</button><button class="btn" data-v="c">Preços</button><button class="btn" data-v="r">Avaliações</button><button class="btn" data-v="s">Suporte</button><button class="btn" id="rf" title="Atualizar">↻</button>'+(SB?'<button class="btn" id="lo">Sair</button>':'')+'</div>'+
    '<div class="wrap">'+(SB?'':'<div class="nt">⚠️ Modo local: exibindo apenas dados deste navegador. Configure o Supabase para receber os pedidos de todos os clientes e publicar os dados de pagamento no site.</div>')+
-   '<div id="vo"><div class="stats" id="st"></div><div class="bar"><div class="tabs" id="tb"></div><input class="s" id="sq" placeholder="Buscar nome, Discord, e-mail, ID…"></div><div id="ls"></div></div><div id="vp" style="display:none"></div><div id="vg" style="display:none"></div><div id="vr" style="display:none"></div><div id="vs" style="display:none"></div></div>';
+   '<div id="vo"><div class="stats" id="st"></div><div class="bar"><div class="tabs" id="tb"></div><input class="s" id="sq" placeholder="Buscar nome, Discord, e-mail, ID…"></div><div id="ls"></div></div><div id="vp" style="display:none"></div><div id="vg" style="display:none"></div><div id="vc" style="display:none"></div><div id="vr" style="display:none"></div><div id="vs" style="display:none"></div></div>';
   $('#rf').onclick=function(){view==='o'?load():setView(view)};if(SB)$('#lo').onclick=logout;$('#sq').oninput=function(){q=this.value.toLowerCase();draw()};setView(view);loadRev();loadTk()
 }
 function setView(v){
-  view=v;$('#vo').style.display=v==='o'?'':'none';$('#vp').style.display=v==='p'?'':'none';$('#vg').style.display=v==='g'?'':'none';$('#vr').style.display=v==='r'?'':'none';$('#vs').style.display=v==='s'?'':'none';
+  view=v;$('#vo').style.display=v==='o'?'':'none';$('#vp').style.display=v==='p'?'':'none';$('#vg').style.display=v==='g'?'':'none';$('#vc').style.display=v==='c'?'':'none';$('#vr').style.display=v==='r'?'':'none';$('#vs').style.display=v==='s'?'':'none';
   document.querySelectorAll('[data-v]').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
-  if(v==='o')load();else if(v==='r')loadRev();else if(v==='s')loadTk();else if(v==='g')loadProds();else getSet(function(x){pay={pix:x.pix||{},card:x.card||{}};drawPay()})
+  if(v==='o')load();else if(v==='r')loadRev();else if(v==='s')loadTk();else if(v==='g')loadProds();else if(v==='c')loadCat();else getSet(function(x){pay={pix:x.pix||{},card:x.card||{}};drawPay()})
 }
 /* ===== Configurações de pagamento ===== */
 function getSet(cb,key){
@@ -193,6 +193,45 @@ function saveProds(){
   $('#pg').style.color='';$('#pg').textContent='Salvando…';
   putSet({list:prods},function(){drawProds();$('#pg').style.color='#22c55e';$('#pg').textContent='Salvo ✓ — já aparece no formulário de avaliação.'},function(){$('#pg').style.color='#e5484d';$('#pg').textContent='Erro ao salvar. Rode o SQL de produtos no Supabase e confira o login.'},'products')
 }
+
+/* ===== Preços dos produtos (editados aqui; valem na loja e no Pix) ===== */
+var CATD=[
+  {id:'basico',n:'Plano Básico',p:29.90,m:20.00},
+  {id:'medio',n:'Plano Médio',p:39.90,m:24.90},
+  {id:'pro',n:'Plano Pro',p:49.90,m:30.00},
+  {id:'fivem',n:'Plano FiveM',p:99.90,m:49.90},
+  {id:'clone',n:'Clonagem de Servidor',p:10,m:0},
+  {id:'server',n:'Servidor adicional',p:20,m:0},
+  {id:'change',n:'Alteração no bot',p:20,m:0}
+],catv={};
+function loadCat(){getSet(function(x){catv=(x&&x.prices)||{};drawCat()},'catalog')}
+function cnum(v){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?Math.round(n*100)/100:NaN}
+function drawCat(){
+  $('#vc').innerHTML='<div class="nt" style="background:rgba(0,102,255,.1);border-color:rgba(0,102,255,.4)">Altere os valores e clique em <b>Salvar preços</b>. O novo valor aparece na loja e é o que o Pix cobra. Pedidos que já geraram Pix mantêm o valor antigo. “Mensalidade” é só informativa (a partir do 2º mês).</div>'+
+   '<div class="pf"><h3>💰 Preços</h3>'+CATD.map(function(c){
+    var o=catv[c.id]||{},p=o.p!=null?o.p:c.p,m=o.m!=null?o.m:c.m;
+    return '<div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.6rem .8rem;margin-bottom:.4rem;background:var(--s2);border:1px solid var(--bd);border-radius:10px">'+
+     '<span style="flex:1;min-width:150px;font-weight:600">'+esc(c.n)+'</span>'+
+     '<label style="margin:0;display:flex;align-items:center;gap:.4rem">Preço (R$)<input type="text" inputmode="decimal" data-cp="'+c.id+'" value="'+String(p).replace('.',',')+'" style="width:90px;padding:.5rem;border-radius:8px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font:inherit"></label>'+
+     '<label style="margin:0;display:flex;align-items:center;gap:.4rem">Mensalidade (R$)<input type="text" inputmode="decimal" data-cm="'+c.id+'" value="'+String(m).replace('.',',')+'" style="width:90px;padding:.5rem;border-radius:8px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font:inherit"></label></div>'
+   }).join('')+'</div>'+
+   '<button class="btn p" data-a="csave">Salvar preços</button><button class="btn" data-a="creset" style="margin-left:.5rem">Restaurar padrão</button><span id="pc" style="margin-left:.8rem;font-size:.85rem"></span>'
+}
+function saveCat(){
+  var out={},bad=false;
+  CATD.forEach(function(c){
+    var pi=document.querySelector('[data-cp="'+c.id+'"]'),mi=document.querySelector('[data-cm="'+c.id+'"]');
+    var p=cnum(pi.value),m=cnum(mi.value||'0');
+    pi.style.borderColor=(isNaN(p)||p<1)?'#e5484d':'';mi.style.borderColor=(isNaN(m)||m<0)?'#e5484d':'';
+    if(isNaN(p)||p<1||isNaN(m)||m<0){bad=true;return}
+    out[c.id]={p:p,m:m}
+  });
+  var pc=$('#pc');
+  if(bad){pc.style.color='#e5484d';pc.textContent='Valor inválido: o preço mínimo é R$ 1,00 (Mercado Pago).';return}
+  pc.style.color='';pc.textContent='Salvando…';
+  putSet({prices:out},function(){catv=out;pc.style.color='#22c55e';pc.textContent='Salvo ✓ — já vale na loja e no Pix.'},function(){pc.style.color='#e5484d';pc.textContent='Erro ao salvar. Rode o SQL de preços no Supabase e confira o login.'},'catalog')
+}
+function resetCat(){catv={};drawCat();var pc=$('#pc');pc.style.color='';pc.textContent='Valores padrão carregados — clique em Salvar preços para aplicar.'}
 function shrink(file,cb){
   if(!file||file.type.indexOf('image/')!==0){dlg({icon:'🖼️',title:'Arquivo inválido',msg:'Escolha um arquivo de imagem (PNG ou JPG).',cancel:false,ok:'Entendi'});return}
   var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
@@ -494,6 +533,8 @@ document.addEventListener('click',function(e){
   if(a==='rvst'||a==='rvtag'){var ti=document.querySelector('[data-tg="'+id+'"]'),tg=ti?ti.value.trim():undefined;
     if(a==='rvtag')return setRv(id,'aprovada',tg);
     return setRv(id,b.dataset.s,b.dataset.s==='aprovada'?tg:undefined)}
+  if(a==='csave')return saveCat();
+  if(a==='creset')return resetCat();
   if(a==='padd')return addProd();
   if(a==='psave')return saveProds();
   if(a==='pdel'){prods.splice(+id,1);pedit=-1;return drawProds()}
