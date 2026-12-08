@@ -71,6 +71,17 @@ input.f:focus,textarea.f:focus,.zc-bar textarea:focus{outline:0;border-color:var
 .zc-trb{border:0;background:none;color:#7db3ff;font:600 .78rem inherit;font-family:inherit;padding:.15rem 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zc-b.me .zc-trb{color:#cfe2ff}.zc-trb:disabled{opacity:.6;cursor:default}
 .zc-trt{margin-top:.3rem;padding:.5rem .65rem;border-radius:10px;background:rgba(0,0,0,.25);font-size:.88rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+
+/* ===== AJUSTES MOBILE / TOUCH ===== */
+html{-webkit-text-size-adjust:100%}body{overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
+.btn,.tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:700px){
+ .btn{min-height:40px}
+ input,textarea,select{font-size:16px!important}
+ .dlg-ov{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+ .tk-m{max-height:55vh;max-height:55dvh}
+}
+@media(hover:none){.btn:hover{transform:none}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body><div class="top"><b>🔧 Central de Suporte<small>Zox Code</small></b><button class="btn" data-go="home">🎫 Meus tickets</button><button class="btn p" style="margin:0" data-go="new">+ Novo ticket</button><button class="btn" data-go="track">🔎 Protocolo</button></div><div class="main"><div class="side" id="list"></div><div class="chat" id="pane"></div></div><script>
 var ZC=(function(){
 var CF={},B='ticket-files',MAX=10*1024*1024,chs={},rc=null;
