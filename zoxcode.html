@@ -86,6 +86,11 @@ input[type=file]::file-selector-button{border:1px solid var(--bd);background:var
 .zc-trb{border:0;background:none;color:#7db3ff;font:600 .78rem inherit;font-family:inherit;padding:.15rem 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zc-b.me .zc-trb{color:#cfe2ff}.zc-trb:disabled{opacity:.6;cursor:default}
 .zc-trt{margin-top:.3rem;padding:.5rem .65rem;border-radius:10px;background:rgba(0,0,0,.25);font-size:.88rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.live{margin-left:auto;font-size:.75rem;font-weight:700;color:#22c55e;display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .6rem;border:1px solid #22c55e55;border-radius:20px;background:#22c55e14;white-space:nowrap}
+.live.off{color:#e5484d;border-color:#e5484d55;background:#e5484d14}
+.o.fl{border-color:#22c55e!important;box-shadow:0 0 0 2px #22c55e55,0 0 24px #22c55e44}
+.pg-toast{position:fixed;top:16px;right:16px;z-index:9999;background:#0f1a12;color:#eafff0;border:1px solid #22c55e;border-radius:14px;padding:.9rem 1.1rem;box-shadow:0 12px 40px #000a;max-width:340px;font-size:.9rem;line-height:1.4}
+.pg-toast b{display:block;color:#22c55e;margin-bottom:.15rem;font-size:1rem}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body>
 <div id="app"></div>
 <script>
@@ -104,7 +109,7 @@ function showErr(e){if(!e)return;var c=e&&e.status,m=c===404?'Tabela não encont
 function loc(){try{return JSON.parse(localStorage.getItem('zox_orders')||'[]')}catch(e){return[]}}
 function load(){
   if(!SB){orders=loc();return draw()}
-  rest('orders?select=*&order=created_at.desc&limit=500').then(function(r){return r.json()}).then(function(a){orders=a;draw()}).catch(showErr)
+  rest('orders?select=*&order=created_at.desc&limit=500').then(function(r){return r.json()}).then(function(a){notePaid(a);orders=a;draw()}).catch(showErr)
 }
 function setSt(id,st){
   if(!SB){var L=loc();L.forEach(function(o){if(o.id===id)o.status=st});localStorage.setItem('zox_orders',JSON.stringify(L));return load()}
@@ -140,7 +145,7 @@ function shell(){
     $('#app').innerHTML='<div class="lg"><img src="'+LOGO+'" alt="Zox Code"><h2>Painel Admin</h2><input id="le" type="email" placeholder="E-mail" autocomplete="username"><input id="lp" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn p" id="lb">Entrar</button><p id="lm"></p></div>';
     $('#lb').onclick=login;$('#lp').onkeydown=function(e){if(e.key==='Enter')login()};return
   }
-  $('#app').innerHTML='<div class="top"><img src="'+LOGO+'" alt=""><b>Painel<small>Zox Code • Admin</small></b><button class="btn on" data-v="o">Pedidos</button><button class="btn" data-v="p">Pagamentos</button><button class="btn" data-v="g">Produtos</button><button class="btn" data-v="c">Preços</button><button class="btn" data-v="r">Avaliações</button><button class="btn" data-v="s">Suporte</button><button class="btn" id="rf" title="Atualizar">↻</button>'+(SB?'<button class="btn" id="lo">Sair</button>':'')+'</div>'+
+  $('#app').innerHTML='<div class="top"><img src="'+LOGO+'" alt=""><b>Painel<small>Zox Code • Admin</small></b><button class="btn on" data-v="o">Pedidos</button><button class="btn" data-v="p">Pagamentos</button><button class="btn" data-v="g">Produtos</button><button class="btn" data-v="c">Preços</button><button class="btn" data-v="r">Avaliações</button><button class="btn" data-v="s">Suporte</button><button class="btn" id="rf" title="Atualizar">↻</button><span class="live" id="lv" title="Atualiza sozinho a cada poucos segundos">● Ao vivo</span>'+(SB?'<button class="btn" id="lo">Sair</button>':'')+'</div>'+
    '<div class="wrap">'+(SB?'':'<div class="nt">⚠️ Modo local: exibindo apenas dados deste navegador. Configure o Supabase para receber os pedidos de todos os clientes e publicar os dados de pagamento no site.</div>')+
    '<div id="vo"><div class="stats" id="st"></div><div class="bar"><div class="tabs" id="tb"></div><input class="s" id="sq" placeholder="Buscar nome, Discord, e-mail, ID…"></div><div id="ls"></div></div><div id="vp" style="display:none"></div><div id="vg" style="display:none"></div><div id="vc" style="display:none"></div><div id="vr" style="display:none"></div><div id="vs" style="display:none"></div></div>';
   $('#rf').onclick=function(){view==='o'?load():setView(view)};if(SB)$('#lo').onclick=logout;$('#sq').oninput=function(){q=this.value.toLowerCase();draw()};setView(view);loadRev();loadTk()
@@ -508,9 +513,9 @@ function draw(){
   $('#ls').innerHTML=L.length?L.map(card).join(''):'<div class="em">Nenhum pedido encontrado.</div>'
 }
 function card(o){
-  var s=ST[o.status]||ST.a_pagar,its=(o.items||[]).map(function(i){return '<div class="it"><span>'+esc(i.q)+'× '+esc(i.n)+'</span><span>'+fm(i.p*i.q)+'</span></div>'}).join('');
+  var s=stOf(o),its=(o.items||[]).map(function(i){return '<div class="it"><span>'+esc(i.q)+'× '+esc(i.n)+'</span><span>'+fm(i.p*i.q)+'</span></div>'}).join('');
   var btn=function(st,l,c){return o.status===st?'':'<button class="btn '+(c||'')+'" data-a="st" data-id="'+esc(o.id)+'" data-s="'+st+'">'+l+'</button>'};
-  return '<div class="o '+(openId[o.id]?'on':'')+'"><div class="oh" data-a="tg" data-id="'+esc(o.id)+'"><span class="id">'+esc(o.id)+'</span><span class="c">'+esc(o.name)+'<small>'+esc(o.discord)+' • '+dt(o.created_at)+'</small></span>'+
+  return '<div class="o '+(openId[o.id]?'on':'')+(flash[o.id]&&Date.now()-flash[o.id]<20000?' fl':'')+'"><div class="oh" data-a="tg" data-id="'+esc(o.id)+'"><span class="id">'+esc(o.id)+'</span><span class="c">'+esc(o.name)+'<small>'+esc(o.discord)+' • '+dt(o.created_at)+(o.status==='pago'&&o.paid_at?' • pago em '+dt(o.paid_at)+(o.mp_payment_id?' (Pix automático ✓)':''):'')+'</small></span>'+
    '<span class="v">'+fm(o.total)+'</span><span class="pill" style="color:'+s[1]+';border-color:'+s[1]+'55;background:'+s[1]+'1a">'+s[0]+'</span></div><div class="od"><div class="g">'+
    '<div><small>Cliente</small><span>'+esc(o.name)+'</span></div><div><small>Discord</small><span>'+esc(o.discord)+'</span></div><div><small>E-mail</small><span>'+esc(o.email)+'</span></div>'+
    '<div><small>Servidor</small><span>'+esc(o.server||'—')+'</span></div><div><small>Pagamento</small><span>'+(o.method==='card'?'Cartão':'Pix')+'</span></div><div><small>Mensalidade</small><span>'+(Number(o.monthly)?fm(o.monthly)+'/mês':'—')+'</span></div>'+
@@ -558,5 +563,35 @@ document.addEventListener('dragleave',function(e){var u=e.target.closest&&e.targ
 document.addEventListener('drop',function(e){var u=e.target.closest&&e.target.closest('.up');if(!u)return;e.preventDefault();u.classList.remove('drag');
   var i=u.querySelector('input');shrink(e.dataTransfer.files[0],function(d){readPay();pay[i.dataset.up].qr=d;drawPay()})});
 setInterval(function(){if(!document.hidden&&(!SB||tok)){if(view==='o')load();loadRev();loadTk()}},20000);
+
+/* ===== Pagamento em tempo real ===== */
+var seenPaid=null,flash={},liveBusy=false;
+function stOf(o){
+  if((o.status==='a_pagar'||o.status==='pendente')&&o.mp_payment_id)return['Aguardando Pix','#38bdf8'];
+  return ST[o.status]||ST.a_pagar
+}
+function sigOf(a){return a.map(function(o){return o.id+':'+o.status+':'+(o.paid_at||'')+':'+(o.mp_payment_id?1:0)}).join('|')}
+function beep(){try{var C=window.AudioContext||window.webkitAudioContext,c=new C(),t=c.currentTime;[880,1320].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,t+i*.16);g.gain.exponentialRampToValueAtTime(.25,t+i*.16+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.16+.15);o.start(t+i*.16);o.stop(t+i*.16+.16)})}catch(e){}}
+function announce(o){
+  flash[o.id]=Date.now();
+  var d=document.createElement('div');d.className='pg-toast';
+  d.innerHTML='<b>💰 Pagamento recebido!</b>'+esc(o.name||'Cliente')+' pagou '+fm(o.total)+'<br><small>Pedido '+esc(o.id)+'</small>';
+  document.body.appendChild(d);setTimeout(function(){d.remove()},9000);setTimeout(draw,20500);beep()
+}
+function notePaid(a){
+  var now={};a.forEach(function(o){if(o.status==='pago')now[o.id]=1});
+  if(seenPaid){a.forEach(function(o){if(o.status==='pago'&&!seenPaid[o.id])announce(o)})}
+  seenPaid=now
+}
+function liveMark(ok){var e=$('#lv');if(!e)return;e.className='live'+(ok?'':' off');e.textContent=ok?'● Ao vivo':'● Sem conexão'}
+function livePoll(){
+  if(liveBusy||document.hidden||!SB||!tok||view!=='o')return;
+  liveBusy=true;
+  rest('orders?select=id,status,paid_at,mp_payment_id&order=created_at.desc&limit=500').then(function(r){return r.json()}).then(function(a){
+    liveMark(true);if(Array.isArray(a)&&sigOf(a)!==sigOf(orders))load()
+  }).catch(function(){liveMark(false)}).then(function(){liveBusy=false})
+}
+setInterval(livePoll,3000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)livePoll()});
 shell();
 </script></body></html>
