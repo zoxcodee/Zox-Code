@@ -544,13 +544,21 @@ function draw(){
   var L=orders.filter(function(o){return(flt==='todos'||o.status===flt)&&(!q||[o.id,o.name,o.discord,o.email,o.server].join(' ').toLowerCase().indexOf(q)>-1)});
   $('#ls').innerHTML=L.length?L.map(card).join(''):'<div class="em">Nenhum pedido encontrado.</div>'
 }
+function payTxt(o){
+  if(o.method!=='card'&&o.mp_method!=='card')return 'Pix';
+  var n=Number(o.installments)||1,t='Cartão '+(n>1?n+'x':'à vista');
+  if(o.card_last4)t+=' • final '+esc(o.card_last4);
+  var tp=Number(o.total_paid),tt=Number(o.total);
+  if(tp&&tt&&tp-tt>=0.01)t+=' • cliente pagou '+fm(tp)+' (juros '+fm(tp-tt)+')';
+  return t
+}
 function card(o){
   var s=stOf(o),its=(o.items||[]).map(function(i){return '<div class="it"><span>'+esc(i.q)+'× '+esc(i.n)+'</span><span>'+fm(i.p*i.q)+'</span></div>'}).join('');
   var btn=function(st,l,c){return o.status===st?'':'<button class="btn '+(c||'')+'" data-a="st" data-id="'+esc(o.id)+'" data-s="'+st+'">'+l+'</button>'};
-  return '<div class="o '+(openId[o.id]?'on':'')+(flash[o.id]&&Date.now()-flash[o.id]<20000?' fl':'')+'"><div class="oh" data-a="tg" data-id="'+esc(o.id)+'"><span class="id">'+esc(o.id)+'</span><span class="c">'+esc(o.name)+'<small>'+esc(o.discord)+' • '+dt(o.created_at)+(o.status==='pago'&&o.paid_at?' • pago em '+dt(o.paid_at)+(o.mp_payment_id?' (Pix automático ✓)':''):'')+'</small></span>'+
+  return '<div class="o '+(openId[o.id]?'on':'')+(flash[o.id]&&Date.now()-flash[o.id]<20000?' fl':'')+'"><div class="oh" data-a="tg" data-id="'+esc(o.id)+'"><span class="id">'+esc(o.id)+'</span><span class="c">'+esc(o.name)+'<small>'+esc(o.discord)+' • '+dt(o.created_at)+(o.status==='pago'&&o.paid_at?' • pago em '+dt(o.paid_at)+(o.mp_payment_id?(o.mp_method==='card'?' (Cartão automático ✓)':' (Pix automático ✓)'):''):'')+'</small></span>'+
    '<span class="v">'+fm(o.total)+'</span><span class="pill" style="color:'+s[1]+';border-color:'+s[1]+'55;background:'+s[1]+'1a">'+s[0]+'</span></div><div class="od"><div class="g">'+
    '<div><small>Cliente</small><span>'+esc(o.name)+'</span></div><div><small>Discord</small><span>'+esc(o.discord)+'</span></div><div><small>E-mail</small><span>'+esc(o.email)+'</span></div>'+
-   '<div><small>Servidor</small><span>'+esc(o.server||'—')+'</span></div><div><small>Pagamento</small><span>'+(o.method==='card'?'Cartão':'Pix')+'</span></div><div><small>Mensalidade</small><span>'+(Number(o.monthly)?fm(o.monthly)+'/mês':'—')+'</span></div>'+
+   '<div><small>Servidor</small><span>'+esc(o.server||'—')+'</span></div><div><small>Pagamento</small><span>'+payTxt(o)+'</span></div><div><small>Mensalidade</small><span>'+(Number(o.monthly)?fm(o.monthly)+'/mês':'—')+'</span></div>'+
    '<div style="grid-column:1/-1"><small>Observações</small><span>'+esc(o.notes||'—')+'</span></div></div>'+its+
    '<div class="it" style="font-weight:700;border:0"><span>Total</span><span>'+fm(o.total)+'</span></div><div class="ac">'+btn('pago','✓ Marcar como pago','ok')+btn('pendente','Marcar pendente')+btn('a_pagar','A ser pago')+btn('cancelado','Cancelar','no')+
    '<button class="btn" data-a="cp" data-id="'+esc(o.id)+'">Copiar dados</button><button class="btn no" data-a="del" data-id="'+esc(o.id)+'">Excluir</button></div></div></div>'
@@ -586,7 +594,7 @@ document.addEventListener('click',function(e){
   else if(a==='st')setSt(id,b.dataset.s);
   else if(a==='del')del(id);
   else if(a==='cp'){var o=orders.filter(function(x){return x.id===id})[0];if(!o)return;
-    var tx='Pedido '+o.id+' ('+(ST[o.status]||ST.a_pagar)[0]+')\nCliente: '+o.name+'\nDiscord: '+o.discord+'\nE-mail: '+o.email+'\nServidor: '+(o.server||'-')+'\n'+(o.items||[]).map(function(i){return '- '+i.q+'x '+i.n}).join('\n')+'\nTotal: '+fm(o.total);
+    var tx='Pedido '+o.id+' ('+(ST[o.status]||ST.a_pagar)[0]+')\nCliente: '+o.name+'\nDiscord: '+o.discord+'\nE-mail: '+o.email+'\nServidor: '+(o.server||'-')+'\n'+(o.items||[]).map(function(i){return '- '+i.q+'x '+i.n}).join('\n')+'\nPagamento: '+payTxt(o)+'\nTotal: '+fm(o.total);
     try{navigator.clipboard.writeText(tx);b.textContent='Copiado ✓'}catch(x){}}
 });
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.up){shrink(t.files[0],function(u){readPay();pay[t.dataset.up].qr=u;drawPay()})}});
@@ -599,7 +607,7 @@ setInterval(function(){if(!document.hidden&&(!SB||tok)){if(view==='o')load();loa
 /* ===== Pagamento em tempo real ===== */
 var seenPaid=null,flash={},liveBusy=false;
 function stOf(o){
-  if((o.status==='a_pagar'||o.status==='pendente')&&o.mp_payment_id)return['Aguardando Pix','#38bdf8'];
+  if((o.status==='a_pagar'||o.status==='pendente')&&o.mp_payment_id)return[o.mp_method==='card'?'Aguardando cartão':'Aguardando Pix','#38bdf8'];
   return ST[o.status]||ST.a_pagar
 }
 function sigOf(a){return a.map(function(o){return o.id+':'+o.status+':'+(o.paid_at||'')+':'+(o.mp_payment_id?1:0)}).join('|')}
@@ -619,7 +627,7 @@ function liveMark(ok){var e=$('#lv');if(!e)return;e.className='live'+(ok?'':' of
 function livePoll(){
   if(liveBusy||document.hidden||!SB||!tok||view!=='o')return;
   liveBusy=true;
-  rest('orders?select=id,status,paid_at,mp_payment_id&order=created_at.desc&limit=500').then(function(r){return r.json()}).then(function(a){
+  rest('orders?select=id,status,paid_at,mp_payment_id,mp_method&order=created_at.desc&limit=500').then(function(r){return r.json()}).then(function(a){
     liveMark(true);if(Array.isArray(a)&&sigOf(a)!==sigOf(orders))load()
   }).catch(function(){liveMark(false)}).then(function(){liveBusy=false})
 }
