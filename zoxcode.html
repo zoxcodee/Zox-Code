@@ -171,7 +171,7 @@ function login(){
    .then(function(r){return r.json()}).then(function(j){if(!j.access_token){$('#lm').textContent='E-mail ou senha incorretos.';return}tok=j.access_token;sessionStorage.setItem('zox_tok',tok);shell()})
    .catch(function(){$('#lm').textContent='Falha de conexão.'})
 }
-var view='o',pay={pix:{},card:{}};
+var view=(/[?&]v=(o|s)\b/.exec(location.search)||[0,'o'])[1],pay={pix:{},card:{}};
 function shell(){
   if(SB&&!tok){
     $('#app').innerHTML='<div class="lg"><img src="'+LOGO+'" alt="Zox Code"><h2>Painel Admin</h2><input id="le" type="email" placeholder="E-mail" autocomplete="username"><input id="lp" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn p" id="lb">Entrar</button><p id="lm"></p></div>';
@@ -633,43 +633,47 @@ function livePoll(){
 }
 setInterval(livePoll,3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)livePoll()});
-/* ===== Notificações push (celular e PC) — SQL: supabase-notificacoes.sql • função: send-push ===== */
-var PUSH={key:'BNQMZ_4sejpquNBX51gfczyeYehtD8jw_sszw0CzUd-ojgHvUHOGJPslxnFJ0HAV9mgXDwvBRTY0YWiTzlFlMjE',sub:null,topics:{vendas:true,suporte:true}};
+/* ===== Notificações push (celular e PC) — usa a função send-push e as RPCs save_push_sub / drop_push_sub do Supabase ===== */
+var PUSH={key:null,sub:null};
 function pushOk(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function b64u(s){var p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function sameKey(sub,key){try{var k=sub.options&&sub.options.applicationServerKey;if(!k)return true;var a=new Uint8Array(k),b=b64u(key);if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}catch(e){return true}}
 function devName(){var u=navigator.userAgent,o=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Aparelho';
   var n=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Navegador';return o+' • '+n}
 function isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)}
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function fnUrl(){return CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/send-push'}
+function fnCall(body){
+  return fetch(fnUrl(),{method:'POST',headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+(tok||CFG.supabaseKey),'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||('erro '+r.status));e.status=r.status;throw e}return j})})
+}
+function pushKey(){return PUSH.key?Promise.resolve(PUSH.key):fnCall({action:'public_key'}).then(function(j){if(!j.key)throw new Error('A função send-push não devolveu a chave pública.');PUSH.key=j.key;return j.key})}
+function errMsg(x,dflt){if(x&&x.status)return dflt+' (erro '+x.status+')';if(x&&x.message)return x.message;return dflt}
 function pushReg(){return navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready})}
 function pushState(){
   if(!pushOk())return Promise.resolve(null);
   return navigator.serviceWorker.getRegistration().then(function(r){return r?r.pushManager.getSubscription():null}).then(function(s){PUSH.sub=s;return s})
 }
-function pushSave(sub,topics){
-  var j=sub.toJSON();
-  return rest('push_subscriptions?on_conflict=endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-    body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,topics:topics,device:devName()})})
+function pushSave(sub){
+  return rest('rpc/save_push_sub',{method:'POST',body:JSON.stringify({sub:sub.toJSON(),lbl:devName()})})
 }
 function pushOn(){
   return Notification.requestPermission().then(function(p){
     if(p!=='granted')throw new Error('A permissão foi negada. Libere as notificações deste site nas configurações do navegador.');
-    return pushReg()
-  }).then(function(reg){
-    return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(PUSH.key)})})
-  }).then(function(sub){PUSH.sub=sub;return pushSave(sub,tpList())})
+    return Promise.all([pushReg(),pushKey()])
+  }).then(function(a){
+    var reg=a[0],key=a[1];
+    return reg.pushManager.getSubscription().then(function(s){
+      if(s&&!sameKey(s,key))return s.unsubscribe().then(function(){return null}); // assinatura antiga com outra chave
+      return s
+    }).then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})})
+  }).then(function(sub){PUSH.sub=sub;return pushSave(sub)})
 }
 function pushOff(){
   var s=PUSH.sub;if(!s)return Promise.resolve();
-  var ep=s.endpoint;
-  return rest('push_subscriptions?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE'}).catch(function(){}).then(function(){return s.unsubscribe()}).then(function(){PUSH.sub=null})
+  return rest('rpc/drop_push_sub',{method:'POST',body:JSON.stringify({ep:s.endpoint})}).catch(function(){}).then(function(){return s.unsubscribe()}).then(function(){PUSH.sub=null})
 }
-function tpList(){return Object.keys(PUSH.topics).filter(function(k){return PUSH.topics[k]})}
-function pushTest(){
-  return fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/send-push',{method:'POST',
-    headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+tok,'Content-Type':'application/json'},
-    body:JSON.stringify({test:true,endpoint:PUSH.sub&&PUSH.sub.endpoint})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||('erro '+r.status));return j})})
-}
+function pushTest(){return fnCall({kind:'test'})}
 function pushPanel(){
   var old=document.getElementById('pushp');if(old){old.remove();return}
   var d=document.createElement('div');d.id='pushp';
@@ -682,8 +686,7 @@ function pushPanel(){
     if(!pushOk()||ios){
       h+='<p style="color:#9aa3b8;margin:6px 0">'+(ios?'No iPhone/iPad, primeiro toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>, abra o app <b>Zox Admin</b> pela tela inicial e volte aqui para ativar.':'Este navegador não suporta notificações push. Use Chrome, Edge, Firefox ou Safari atualizado.')+'</p>'
     }else{
-      h+='<p style="color:#9aa3b8;margin:6px 0">'+(on?'<span style="color:#22c55e">● Ativas neste aparelho</span> ('+esc(devName())+')':perm==='denied'?'<span style="color:#ffb4b6">● Bloqueadas no navegador. Libere nas configurações do site e tente de novo.</span>':'Receba um aviso no celular/PC a cada venda e mensagem de suporte, mesmo com o painel fechado.')+'</p>';
-      if(on)h+='<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-t="vendas"'+(PUSH.topics.vendas?' checked':'')+'> 💰 Vendas e pedidos</label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-t="suporte"'+(PUSH.topics.suporte?' checked':'')+'> 🎧 Suporte (tickets e respostas)</label>';
+      h+='<p style="color:#9aa3b8;margin:6px 0">'+(on?'<span style="color:#22c55e">● Ativas neste aparelho</span> ('+esc(devName())+')<br><small>Você recebe: 💰 vendas pagas • 🎧 tickets novos • 💬 respostas de clientes.</small>':perm==='denied'?'<span style="color:#ffb4b6">● Bloqueadas no navegador. Libere nas configurações do site e tente de novo.</span>':'Receba um aviso no celular/PC a cada venda e mensagem de suporte, mesmo com o painel fechado.')+'</p>';
       h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(on?'<button class="btn on" data-n="test">Enviar teste</button><button class="btn" data-n="off">Desativar</button>':'<button class="btn on" data-n="on"'+(perm==='denied'?' disabled':'')+'>Ativar neste aparelho</button>')+'</div>'
     }
     h+='<div id="pm2" style="margin-top:10px;font-size:13px;min-height:16px"></div>';
@@ -693,23 +696,15 @@ function pushPanel(){
     var b=e.target.closest('[data-n]');if(!b)return;var k=b.dataset.n;
     if(k==='x'){d.remove();return}
     b.disabled=true;
-    if(k==='on')pushOn().then(function(){paint();msg('Ativado! Toque em "Enviar teste" para conferir.',1)}).catch(function(x){b.disabled=false;msg(x&&x.message?x.message:'Não foi possível ativar.')});
+    if(k==='on')pushOn().then(function(){paint();msg('Ativado! Toque em "Enviar teste" para conferir.',1)}).catch(function(x){b.disabled=false;msg(errMsg(x,'Não foi possível ativar'))});
     if(k==='off')pushOff().then(function(){paint();msg('Notificações desativadas neste aparelho.',1)}).catch(function(){b.disabled=false;msg('Falha ao desativar.')});
-    if(k==='test')pushTest().then(function(j){b.disabled=false;msg(j.sent?'Teste enviado! Deve chegar em instantes.':'Nada foi enviado: este aparelho não está cadastrado. Desative e ative de novo.',!!j.sent)}).catch(function(x){b.disabled=false;msg('Falha no teste: '+(x&&x.message?x.message:'')+'. A função send-push foi publicada?')})
+    if(k==='test')pushTest().then(function(j){b.disabled=false;msg(j.sent?('Teste enviado para '+j.sent+' aparelho'+(j.sent>1?'s':'')+'. Deve chegar em instantes.'):'A função respondeu, mas nenhum aparelho recebeu. Desative e ative de novo aqui.',!!j.sent)}).catch(function(x){b.disabled=false;msg(errMsg(x,'Falha no teste'))})
   });
-  d.addEventListener('change',function(e){
-    var t=e.target.dataset&&e.target.dataset.t;if(!t||!PUSH.sub)return;PUSH.topics[t]=e.target.checked;
-    pushSave(PUSH.sub,tpList()).then(function(){msg('Preferências salvas.',1)}).catch(function(){msg('Falha ao salvar.')})
-  });
-  pushState().then(function(s){
-    if(s)rest('push_subscriptions?select=topics&endpoint=eq.'+encodeURIComponent(s.endpoint)).then(function(r){return r.json()}).then(function(a){
-      if(a&&a[0]&&a[0].topics){PUSH.topics={vendas:a[0].topics.indexOf('vendas')>-1,suporte:a[0].topics.indexOf('suporte')>-1}}paint()}).catch(paint);
-    else paint()
-  })
+  pushState().then(paint)
 }
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#nt'))pushPanel()});
-// se o aparelho já estava ativo, garante que continua cadastrado (a assinatura pode ser renovada pelo navegador)
-if(pushOk()&&Notification.permission==='granted'&&tok){pushReg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s){PUSH.sub=s;return pushSave(s,tpList()).catch(function(){})}}).catch(function(){})}
+// se o aparelho já estava ativo, mantém cadastrado (o navegador pode renovar a assinatura)
+if(pushOk()&&Notification.permission==='granted'&&tok){Promise.all([pushReg(),pushKey()]).then(function(a){return a[0].pushManager.getSubscription().then(function(s){if(s&&sameKey(s,a[1])){PUSH.sub=s;return pushSave(s)}})}).catch(function(){})}
 
 shell();
 </script></body></html>
