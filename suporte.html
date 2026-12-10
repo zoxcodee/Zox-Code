@@ -305,7 +305,8 @@ function adm(t){return t.messages.filter(function(m){return m.author==='admin'})
 function unread(id){var t=D[id];return t?Math.max(0,adm(t)-(seen[id]||0)):0}
 function pill(s){return '<span class="pill" style="color:'+s[1]+';border-color:'+s[1]+'55;background:'+s[1]+'1a">'+s[0]+'</span>'}
 function badge(){var n=0;T.forEach(function(x){n+=unread(x.id)});document.title=(n?'('+n+') ':'')+'Suporte — Zox Code'}
-function getOne(id){return rpc('get_ticket',{tid:id,mail:mail(id)}).then(function(t){if(t)D[id]=t;return t}).catch(function(){})}
+function gone(id){T=T.filter(function(x){return x.id!==id});delete D[id];delete seen[id];sv('zox_tks',T);sv('zox_seen',seen);try{var o=ld('zox_tk',null);if(o&&o.id===id)localStorage.removeItem('zox_tk')}catch(e){}if(cur===id)home();else{drawList();badge()}}
+function getOne(id){return rpc('get_ticket',{tid:id,mail:mail(id)}).then(function(t){if(t)D[id]=t;else gone(id);return t}).catch(function(){})}
 function refreshOne(id){return getOne(id).then(function(){if(cur===id&&D[id]){seen[id]=adm(D[id]);sv('zox_seen',seen);updateChat()}drawList();badge()})}
 function subAll(){T.forEach(function(x){ZC.sub('ticket-'+x.id,function(){refreshOne(x.id)})})}
 function drawList(){
