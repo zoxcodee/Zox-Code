@@ -167,6 +167,48 @@ img,audio,video{max-width:100%}.btn,.tab{touch-action:manipulation;-webkit-tap-h
 .emb .top{padding:.55rem .7rem;gap:.4rem}.emb .top b{display:none}
 .emb .top .btn{flex:1;padding:.45rem .6rem;font-size:.78rem;min-height:0;white-space:nowrap}.emb .top .btn.p{margin:0}.emb .main{padding:.5rem}
 .emb .chat{box-shadow:none}
+
+/* ===== ajustes de alinhamento / rolagem ===== */
+.msgs,.tk-m,.side,.zs-x{scrollbar-width:thin;scrollbar-color:#3a4050 transparent}
+.msgs::-webkit-scrollbar,.tk-m::-webkit-scrollbar,.side::-webkit-scrollbar{width:8px}
+.msgs::-webkit-scrollbar-thumb,.tk-m::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:#3a4050;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.msgs::-webkit-scrollbar-button,.tk-m::-webkit-scrollbar-button,.side::-webkit-scrollbar-button{display:none}
+.msgs::-webkit-scrollbar-track,.tk-m::-webkit-scrollbar-track,.side::-webkit-scrollbar-track{background:transparent}
+.ch-h{align-items:center}.ch-h .ttl{justify-content:center}
+.zc-au{width:min(280px,100%)}.zc-pl,.zc-sp,.zc-tt{align-self:center}
+.zc-trw{display:flex;flex-direction:column;align-items:flex-start}
+.em,.em.big{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.emb .main{padding:0;gap:0}.emb .side{padding:.65rem}
+.emb .chat{border:0;border-radius:0;box-shadow:none}
+.emb .top{justify-content:center}
+.emb .ch-h{padding:.7rem .8rem}
+
+/* ===== MINIMAL v4 — composer, botões e player de áudio ===== */
+.ch-f{padding:.5rem .6rem calc(.5rem + env(safe-area-inset-bottom))}
+.zc-bar{align-items:center;gap:.15rem;padding:.2rem;border-radius:999px}
+.zc-bar textarea,.zc-bar textarea:focus{min-height:32px;padding:.38rem .3rem}
+@media(min-width:701px){.zc-bar textarea,.zc-bar textarea:focus{font-size:.9rem}}
+.zc-ib{flex:none;width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--t2);display:grid;place-items:center;line-height:1;font-size:0;cursor:pointer;box-shadow:none}
+.zc-ib svg{width:18px;height:18px;stroke-width:1.9}
+.zc-ib:hover{background:rgba(255,255,255,.08);color:#fff}
+.zc-bar .zc-go,.zc-rec .zc-go{background:var(--ac);color:#fff;box-shadow:none}
+.zc-bar .zc-go:hover,.zc-rec .zc-go:hover{background:#2b73ff}
+.zc-rec{align-items:center;gap:.5rem;padding:.2rem}
+.zc-b>div{padding:.42rem .7rem .32rem}
+
+/* player */
+.zc-au{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;column-gap:.5rem;flex-wrap:nowrap;width:224px;max-width:100%;padding:.05rem 0 .1rem}
+.zc-pl{width:32px;height:32px;box-shadow:none;background:#fff;color:#0b3d91}
+.zc-b:not(.me) .zc-pl{background:#0a5cff;color:#fff}
+.zc-pl svg{width:13px;height:13px}
+.zc-wv{min-width:0;height:28px;gap:2px;overflow:hidden}
+.zc-wv i{flex:1 1 0;min-width:0;height:3px;border-radius:2px;background:rgba(255,255,255,.3);transform-origin:center;transition:height .3s ease,transform .12s ease,background .12s}
+.zc-wv i.on{background:#fff}
+.zc-tt{min-width:0;font-size:.7rem;text-align:right;color:rgba(255,255,255,.75)}
+.zc-sp{width:30px;height:20px;padding:0;display:grid;place-items:center;border-radius:999px;font-size:.66rem;font-weight:600;background:rgba(255,255,255,.12)}
+.zc-er{grid-column:1/-1}
+.zc-trb{padding:.14rem .55rem;font-size:.7rem;font-weight:500;background:rgba(255,255,255,.1)}
+.zc-tre{font-size:.72rem}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body>
 <div id="app"></div>
 <script>
@@ -389,7 +431,7 @@ function tm(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-BR',{da
 function dur(n){n=n|0;return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
 function lk(t){return E(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')}
 function kind(t){t=t||'';return t.indexOf('image/')===0?'image':t.indexOf('audio/')===0?'audio':'file'}
-function wave(u){var h=0,i;for(i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))|0;var o='';for(i=0;i<30;i++){h=(h*1103515245+12345)|0;var v=(h>>>16)&255;o+='<i style="height:'+(18+Math.round(v/255*82))+'%"></i>'}return o}
+function wave(u){var o='';for(var i=0;i<32;i++)o+='<i></i>';return o}
 function player(u,d){return '<div class="zc-au" data-src="'+u+'" data-d="'+(+d||0)+'"><button type="button" class="zc-pl" aria-label="Reproduzir áudio"><svg class="i-p" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="i-s" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button><div class="zc-wv" role="slider" aria-label="Posição do áudio">'+wave(u)+'</div><span class="zc-tt">'+dur(d)+'</span><button type="button" class="zc-sp" aria-label="Velocidade">1x</button></div>'}
 
 /* ===== Transcrição de áudio (estilo WhatsApp) — usa a Edge Function 'transcribe' ===== */
@@ -399,6 +441,37 @@ var TRE={no_key:'Transcrição ainda não configurada (falta a chave no Supabase
 function trh(u){var t=TC[u];
   if(t)return '<div class="zc-trw"><button type="button" class="zc-trb" data-tr="'+u+'">'+(TO[u]?'Ocultar transcrição':'Ver transcrição')+'</button>'+(TO[u]?'<div class="zc-trt">'+E(t)+'</div>':'')+'</div>';
   return '<div class="zc-trw"><button type="button" class="zc-trb" data-tr="'+u+'">Transcrever</button></div>'}
+var LT=null;
+function localTr(u,b){
+  b.textContent='Preparando áudio…';
+  return fetch(u).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(buf){
+    var AC=window.AudioContext||window.webkitAudioContext,ac=new AC({sampleRate:16000});
+    return ac.decodeAudioData(buf).then(function(a){try{ac.close()}catch(e){}
+      var n=a.numberOfChannels,len=a.length,out=new Float32Array(len),c,i;
+      for(c=0;c<n;c++){var d=a.getChannelData(c);for(i=0;i<len;i++)out[i]+=d[i]/n}
+      return out})
+  }).then(function(pcm){
+    if(!LT)LT=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/dist/transformers.min.js').then(function(m){
+      return m.pipeline('automatic-speech-recognition','Xenova/whisper-base',{progress_callback:function(p){
+        if(p&&p.status==='progress'&&p.total)b.textContent='Baixando modelo (1ª vez) '+Math.round(p.loaded/p.total*100)+'%'}})
+    }).catch(function(e){LT=null;throw e});
+    return LT.then(function(pp){b.textContent='Transcrevendo…';return pp(pcm,{language:'portuguese',task:'transcribe',chunk_length_s:30})})
+  }).then(function(r){return String((r&&r.text)||'').trim()})
+}
+function saveTr(u,t){
+  try{if(!(CF.token&&CF.token()))return;
+    fetch(CF.url+'/rest/v1/ticket_messages?file_url=eq.'+encodeURIComponent(u),{method:'PATCH',headers:{apikey:CF.key,Authorization:'Bearer '+CF.token(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({transcript:t})}).catch(function(){})}catch(e){}}
+function repaintTr(u){document.querySelectorAll('.zc-trw').forEach(function(x){var bb=x.querySelector('.zc-trb');if(bb&&bb.dataset.tr===u)x.outerHTML=trh(u)})}
+function trFail(e,u,b,w){
+  var c=e&&e.code,adm=!!(CF.token&&CF.token());
+  function show(m){b.disabled=false;b.textContent='Tentar de novo';var d=document.createElement('div');d.className='zc-tre';d.textContent=m;w.appendChild(d)}
+  var net=e&&e.name==='TypeError';
+  if(!adm||net||c==='empty'||c==='not_found'||c==='too_big'||c==='download')
+    return show(adm?((c&&TRE[c])||(net?'Sem conexão com o servidor.':'Não foi possível transcrever agora.')):'Transcrição indisponível no momento.');
+  /* admin: sem chave/serviço no servidor -> transcreve aqui mesmo, no navegador (Whisper local, sem custo) */
+  localTr(u,b).then(function(t){t=t||'(sem fala detectada)';TC[u]=t;TO[u]=true;saveTr(u,t);repaintTr(u)})
+    .catch(function(){show('Não deu para transcrever agora. Configure a chave no Supabase ou tente em outro navegador.')})
+}
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.zc-trb');if(!b)return;var u=b.dataset.tr,w=b.closest('.zc-trw');
   if(!u||!ok(u))return;
@@ -407,9 +480,8 @@ document.addEventListener('click',function(e){
   var old=w.querySelector('.zc-tre');if(old)old.remove();
   fetch(CF.url+'/functions/v1/transcribe',{method:'POST',headers:{'Content-Type':'application/json',apikey:CF.key,Authorization:'Bearer '+CF.key},body:JSON.stringify({url:u})})
     .then(function(r){return r.json().catch(function(){return{}})})
-    .then(function(j){if(!j||!j.text){var er=new Error('tr');er.code=j&&j.code;throw er}TC[u]=j.text;TO[u]=true;var n=document.querySelectorAll('.zc-trw');
-      n.forEach(function(x){var bb=x.querySelector('.zc-trb');if(bb&&bb.dataset.tr===u)x.outerHTML=trh(u)})})
-    .catch(function(e){b.disabled=false;b.textContent='Tentar de novo';var d=document.createElement('div');d.className='zc-tre';d.textContent=(e&&e.code&&TRE[e.code])||(e&&e.name==='TypeError'?'Sem conexão com o servidor.':'Não foi possível transcrever agora.');w.appendChild(d)})
+    .then(function(j){if(!j||!j.text){var er=new Error('tr');er.code=j&&j.code;throw er}TC[u]=j.text;TO[u]=true;repaintTr(u)})
+    .catch(function(e){trFail(e,u,b,w)})
 });
 function hm(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function dayKey(s){var d=new Date(s);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
@@ -496,19 +568,51 @@ return{init:init,esc:E,bubble:bubble,thread:thread,composer:composer,sub:sub}
 
 /* ===== Player de áudio (um único <audio> fora da tela: não é cortado quando o chat atualiza) ===== */
 (function(){
-  var A=new Audio(),cu=null,rate=1,N=30;A.preload='auto';A.setAttribute('playsinline','');
+  var A=new Audio(),cu=null,rate=1,N=32,PK={},LD={},raf=0,AX=null;A.preload='auto';A.setAttribute('playsinline','');
   function dr(n){n=Math.max(0,Math.round(n||0));return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
-  function paint(){
-    document.querySelectorAll('.zc-au').forEach(function(el){
-      var cur=el.dataset.src===cu,dd=+el.dataset.d||0,d=cur&&isFinite(A.duration)&&A.duration>0?A.duration:dd,
-          p=cur&&d?Math.min(1,A.currentTime/d):0,on=cur&&!A.paused&&!A.ended;
-      el.classList.toggle('pl',on);
-      var bs=el.querySelectorAll('.zc-wv i'),k=Math.round(p*bs.length);
-      for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',i<k);
-      var t=el.querySelector('.zc-tt');if(t)t.textContent=dr(cur&&A.currentTime>0?A.currentTime:d);
-      var s=el.querySelector('.zc-sp');if(s)s.textContent=(rate===1?'1':String(rate).replace('.',','))+'x'
-    })
+  /* ---- forma de onda REAL: decodifica o áudio e mede o volume de cada trecho ---- */
+  function ctx(){if(!AX){var C=window.AudioContext||window.webkitAudioContext;if(C)try{AX=new C()}catch(e){}}return AX}
+  function dec(buf){return new Promise(function(res,rej){var c=ctx();if(!c)return rej();var p=c.decodeAudioData(buf,res,rej);if(p&&p.catch)p.catch(rej)})}
+  function peaks(a){
+    var ch=a.numberOfChannels,len=a.length,sz=Math.max(1,Math.floor(len/N)),out=[],mx=0,i,j,c,d=[];
+    for(c=0;c<ch;c++)d.push(a.getChannelData(c));
+    for(i=0;i<N;i++){
+      var s=i*sz,e=i===N-1?len:Math.min(len,s+sz),st=Math.max(1,Math.floor((e-s)/500)),sum=0,n=0;
+      for(j=s;j<e;j+=st){var v=0;for(c=0;c<ch;c++)v+=d[c][j]*d[c][j];sum+=v/ch;n++}
+      var r=n?Math.sqrt(sum/n):0;out.push(r);if(r>mx)mx=r
+    }
+    var ref=Math.max(mx,.05);               /* áudio quase mudo não é ampliado */
+    return out.map(function(r){return r<.004?0:Math.pow(Math.min(1,r/ref),.6)})   /* 0 = silêncio → linha reta */
   }
+  function load(src){
+    if(PK[src]!==undefined||LD[src])return;LD[src]=1;
+    fetch(src).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(dec)
+      .then(function(a){PK[src]=peaks(a);paint()})
+      .catch(function(){PK[src]=false;paint()})   /* não deu pra decodificar: barras neutras */
+  }
+  function shape(el){
+    var src=el.dataset.src,pk=PK[src];if(pk===undefined){load(src);return}
+    if(el._pk===pk)return;el._pk=pk;
+    var bs=el.querySelectorAll('.zc-wv i');
+    for(var i=0;i<bs.length;i++){var l=pk===false?.35:(pk[i]||0);bs[i].style.height=l>0?Math.round(14+l*86)+'%':'3px'}
+  }
+  function paintEl(el){
+    var src=el.dataset.src,cur=src===cu,dd=+el.dataset.d||0,d=cur&&isFinite(A.duration)&&A.duration>0?A.duration:dd,
+        p=cur&&d?Math.min(1,A.currentTime/d):0,on=cur&&!A.paused&&!A.ended;
+    el.classList.toggle('pl',on);
+    var bs=el.querySelectorAll('.zc-wv i'),k=p*bs.length,pk=PK[src],i;
+    for(i=0;i<bs.length;i++){
+      bs[i].classList.toggle('on',i<Math.floor(k));
+      /* as barras ao redor do ponto de reprodução "pulsam" conforme o volume daquele momento */
+      var s=1;if(on&&pk){var dist=Math.abs(i-(k-.5));if(dist<2.2)s=1+(1-dist/2.2)*.45*(pk[i]||0)}
+      bs[i].style.transform=s===1?'':'scaleY('+s.toFixed(2)+')'
+    }
+    var t=el.querySelector('.zc-tt'),tx=dr(cur&&A.currentTime>0?A.currentTime:d);if(t&&t.textContent!==tx)t.textContent=tx;
+    var sp=el.querySelector('.zc-sp'),rx=(rate===1?'1':String(rate).replace('.',','))+'x';if(sp&&sp.textContent!==rx)sp.textContent=rx
+  }
+  function paint(){document.querySelectorAll('.zc-au').forEach(function(el){shape(el);paintEl(el)})}
+  function tick(){raf=0;var el=cu&&document.querySelector('.zc-au[data-src="'+cu.replace(/"/g,'\\"')+'"]');if(el)paintEl(el);if(!A.paused&&!A.ended)raf=requestAnimationFrame(tick)}
+  function kick(){if(!raf)raf=requestAnimationFrame(tick)}
   function erro(){
     document.querySelectorAll('.zc-au').forEach(function(el){
       if(el.dataset.src!==cu||el.querySelector('.zc-er'))return;
@@ -516,7 +620,7 @@ return{init:init,esc:E,bubble:bubble,thread:thread,composer:composer,sub:sub}
       e.innerHTML='Seu aparelho não conseguiu tocar este áudio. <a href="'+el.dataset.src+'" target="_blank" rel="noopener" download>Baixar áudio</a>';el.appendChild(e)
     })
   }
-  A.addEventListener('timeupdate',paint);A.addEventListener('play',paint);A.addEventListener('pause',paint);
+  A.addEventListener('timeupdate',paint);A.addEventListener('play',function(){paint();kick()});A.addEventListener('pause',paint);
   A.addEventListener('loadedmetadata',paint);A.addEventListener('error',function(){erro();paint()});
   A.addEventListener('ended',function(){A.currentTime=0;paint()});
   function play(){var r=A.play();if(r&&r.catch)r.catch(function(){erro();paint()})}

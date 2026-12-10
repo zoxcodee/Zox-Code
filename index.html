@@ -2618,19 +2618,19 @@ window.zoxDiscordName = function () {
 .zs-hd{flex:none;display:flex;align-items:center;gap:.6rem;padding:.7rem .8rem .7rem 1rem;background:linear-gradient(135deg,#050507,#0a1a45);border-bottom:1px solid rgba(255,255,255,.1);color:#fff;font-family:-apple-system,'Segoe UI',sans-serif}
 .zs-hd b{flex:1;font-size:.95rem}.zs-hd b small{display:block;font-weight:400;color:#c0c0c0;font-size:.7rem;margin-top:1px}
 .zs-hd a,.zs-hd button{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;text-decoration:none;font-size:15px;line-height:1;transition:background .15s}
-.zs-hd a:hover,.zs-hd button:hover{background:rgba(255,255,255,.18)}
+.zs-hd a,.zs-hd button{width:30px;height:30px;background:transparent;color:#c0c0c0;font-size:0}.zs-hd a:hover,.zs-hd button:hover{background:rgba(255,255,255,.1);color:#fff}.zs-hd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 .zs-pn iframe{flex:1;min-height:0;width:100%;border:0;background:#0f0f0f}
 @media(max-width:560px){.zs-pn{inset:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;border-radius:0;border:0}}
 </style>
 <button type="button" class="zs-fab" id="zsOpen" aria-label="Abrir suporte" aria-controls="zsPn" aria-expanded="false">💬 Suporte</button>
 <section class="zs-pn" id="zsPn" role="dialog" aria-label="Central de suporte" aria-hidden="true">
-  <div class="zs-hd"><b>🔧 Central de Suporte<small>Resposta rápida • Zox Code</small></b><a href="suporte.html" target="_blank" rel="noopener" title="Abrir em nova aba" aria-label="Abrir em nova aba">↗</a><button type="button" id="zsClose" title="Fechar" aria-label="Fechar suporte">✕</button></div>
+  <div class="zs-hd"><b>Central de Suporte<small>Resposta rápida • Zox Code</small></b><a href="suporte.html" target="_blank" rel="noopener" title="Abrir em nova aba" aria-label="Abrir em nova aba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a><button type="button" id="zsClose" title="Fechar" aria-label="Fechar suporte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <iframe id="zsFrame" title="Suporte Zox Code" allow="microphone; clipboard-write" referrerpolicy="same-origin"></iframe>
 </section>
 <script>
 (function(){
   var fab=document.getElementById('zsOpen'),pn=document.getElementById('zsPn'),fr=document.getElementById('zsFrame'),x=document.getElementById('zsClose');
-  function open(){if(!fr.getAttribute('src'))fr.setAttribute('src','suporte.html?embed=1');pn.classList.add('on');pn.setAttribute('aria-hidden','false');fab.classList.add('hide');fab.setAttribute('aria-expanded','true')}
+  function open(){if(!fr.getAttribute('src'))fr.setAttribute('src','suporte.html?embed=1&v=4');pn.classList.add('on');pn.setAttribute('aria-hidden','false');fab.classList.add('hide');fab.setAttribute('aria-expanded','true')}
   function close(){pn.classList.remove('on');pn.setAttribute('aria-hidden','true');fab.classList.remove('hide');fab.setAttribute('aria-expanded','false');fab.focus()}
   fab.addEventListener('click',open);x.addEventListener('click',close);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pn.classList.contains('on'))close()});
