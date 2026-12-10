@@ -123,6 +123,50 @@ img,audio,video{max-width:100%}.btn,.tab{touch-action:manipulation;-webkit-tap-h
 }
 @media(max-width:380px){.g{grid-template-columns:1fr}.stat h3{font-size:1.1rem}.top b{flex-basis:100%}}
 @media(hover:none){.btn:hover{background:var(--s2);border-color:var(--bd);color:var(--tx)}.btn.p:hover{background:linear-gradient(135deg,#0066ff,#0040ff);transform:none}}
+
+/* ===== CHAT v3 — visual moderno (bolhas agrupadas, composer em pílula, player e transcrição) ===== */
+.zc-day{display:flex;justify-content:center;margin:.9rem 0 .5rem;pointer-events:none}
+.zc-day span{padding:.22rem .75rem;border-radius:999px;background:rgba(30,34,44,.88);border:1px solid rgba(255,255,255,.09);color:var(--t2);font-size:.7rem;font-weight:600;letter-spacing:.02em;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.zc-b{display:flex;margin:0 0 .16rem}
+.zc-b.first{margin-top:.6rem}
+.zc-b>div{position:relative;max-width:min(82%,480px);padding:.5rem .8rem .38rem;border-radius:18px;background:#20242d;border:1px solid rgba(255,255,255,.06);box-shadow:0 1px 2px rgba(0,0,0,.25);font-size:.93rem;line-height:1.45}
+.zc-b.me>div{border-radius:18px;background:linear-gradient(135deg,#0a5cff,#0b3d91);border-color:rgba(255,255,255,.1);box-shadow:0 4px 14px rgba(0,80,255,.22)}
+.zc-b:not(.me):not(.first)>div{border-top-left-radius:6px}
+.zc-b:not(.me):not(.last)>div{border-bottom-left-radius:6px}
+.zc-b.me:not(.first)>div{border-top-right-radius:6px}
+.zc-b.me:not(.last)>div{border-bottom-right-radius:6px}
+.zc-b small{display:flex;justify-content:flex-end;font-size:.66rem;color:rgba(255,255,255,.5);margin-top:.18rem;font-variant-numeric:tabular-nums}
+.zc-b.me small{color:rgba(255,255,255,.7)}
+.zc-who{display:block;font-size:.72rem;font-weight:700;color:#7db3ff;margin-bottom:.12rem}
+.zc-img{border-radius:12px}
+.zc-bar{align-items:flex-end;gap:.2rem;padding:.28rem;border-radius:28px;background:var(--s2);border:1px solid var(--bd);transition:border-color .15s,box-shadow .15s}
+.zc-bar:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,102,255,.18)}
+.zc-bar textarea,.zc-bar textarea:focus{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0;min-height:38px;padding:.55rem .35rem;overflow-y:hidden;scrollbar-width:none;line-height:1.35}
+.zc-bar textarea::-webkit-scrollbar{display:none}
+.zc-ib{width:38px;height:38px;border:0;background:transparent;color:var(--t2);cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.zc-ib:hover{background:rgba(255,255,255,.09);color:#fff}.zc-ib:active{transform:scale(.92)}
+.zc-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.zc-bar .zc-go,.zc-rec .zc-go{background:linear-gradient(135deg,#0a5cff,#0040ff);color:#fff;box-shadow:0 4px 12px rgba(0,80,255,.4)}
+.zc-bar .zc-go:hover,.zc-rec .zc-go:hover{background:linear-gradient(135deg,#2b73ff,#0a4dff)}
+.zc-rec{padding:.35rem .4rem;border-radius:28px;background:var(--s2);border:1px solid var(--bd)}
+.zc-au{width:min(300px,68vw);gap:.55rem;padding:.1rem 0 .15rem}
+.zc-pl{width:40px;height:40px}
+.zc-wv i{border-radius:3px}
+.zc-sp{background:rgba(255,255,255,.14)}
+.zc-trw{margin-top:.15rem;padding-top:.3rem;border-top:1px solid rgba(255,255,255,.08)}
+.zc-trb{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:.72rem;font-weight:600;transition:background .15s}
+.zc-trb:hover{background:rgba(255,255,255,.18)}
+.zc-b.me .zc-trb{color:#fff}
+.zc-trt{margin-top:.35rem;padding:.55rem .7rem;border-radius:12px;background:rgba(0,0,0,.28);font-size:.86rem;line-height:1.5}
+.zc-tre{margin-top:.3rem;font-size:.74rem;line-height:1.35;color:#ffb4b6}
+.chat{border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.ch-h{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0));padding:.85rem 1.1rem}
+.msgs{padding:.6rem 1.1rem 1rem;scroll-behavior:smooth}
+.ch-f{padding:.7rem .8rem calc(.7rem + env(safe-area-inset-bottom))}
+.tk-m{min-height:320px;max-height:62vh;max-height:62dvh;padding:.2rem .3rem .6rem}
+.emb .top{padding:.55rem .7rem;gap:.4rem}.emb .top b{display:none}
+.emb .top .btn{flex:1;padding:.45rem .6rem;font-size:.78rem;min-height:0;white-space:nowrap}.emb .top .btn.p{margin:0}.emb .main{padding:.5rem}
+.emb .chat{box-shadow:none}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body>
 <div id="app"></div>
 <script>
@@ -350,6 +394,8 @@ function player(u,d){return '<div class="zc-au" data-src="'+u+'" data-d="'+(+d||
 
 /* ===== Transcrição de áudio (estilo WhatsApp) — usa a Edge Function 'transcribe' ===== */
 var TC={},TO={};
+var TRE={no_key:'Transcrição ainda não configurada (falta a chave no Supabase).',provider_auth:'A chave do serviço de transcrição é inválida ou expirou.',provider_quota:'A chave do serviço de transcrição está sem créditos ou no limite.',provider_format:'O serviço não aceitou o formato deste áudio.',provider_down:'Serviço de transcrição indisponível. Tente em instantes.',provider:'O serviço de transcrição recusou o áudio.',empty:'Nenhuma fala detectada neste áudio.',download:'Não foi possível baixar o áudio.',too_big:'Áudio grande demais para transcrever.',not_found:'Áudio não encontrado.'};
+
 function trh(u){var t=TC[u];
   if(t)return '<div class="zc-trw"><button type="button" class="zc-trb" data-tr="'+u+'">'+(TO[u]?'Ocultar transcrição':'Ver transcrição')+'</button>'+(TO[u]?'<div class="zc-trt">'+E(t)+'</div>':'')+'</div>';
   return '<div class="zc-trw"><button type="button" class="zc-trb" data-tr="'+u+'">Transcrever</button></div>'}
@@ -358,19 +404,28 @@ document.addEventListener('click',function(e){
   if(!u||!ok(u))return;
   if(TC[u]){TO[u]=!TO[u];w.outerHTML=trh(u);return}
   b.disabled=true;b.textContent='Transcrevendo…';
+  var old=w.querySelector('.zc-tre');if(old)old.remove();
   fetch(CF.url+'/functions/v1/transcribe',{method:'POST',headers:{'Content-Type':'application/json',apikey:CF.key,Authorization:'Bearer '+CF.key},body:JSON.stringify({url:u})})
-    .then(function(r){return r.json()})
-    .then(function(j){if(!j||!j.text)throw 0;TC[u]=j.text;TO[u]=true;var n=document.querySelectorAll('.zc-trw');
+    .then(function(r){return r.json().catch(function(){return{}})})
+    .then(function(j){if(!j||!j.text){var er=new Error('tr');er.code=j&&j.code;throw er}TC[u]=j.text;TO[u]=true;var n=document.querySelectorAll('.zc-trw');
       n.forEach(function(x){var bb=x.querySelector('.zc-trb');if(bb&&bb.dataset.tr===u)x.outerHTML=trh(u)})})
-    .catch(function(){b.disabled=false;b.textContent='Falha. Tentar de novo'})
+    .catch(function(e){b.disabled=false;b.textContent='Tentar de novo';var d=document.createElement('div');d.className='zc-tre';d.textContent=(e&&e.code&&TRE[e.code])||(e&&e.name==='TypeError'?'Sem conexão com o servidor.':'Não foi possível transcrever agora.');w.appendChild(d)})
 });
-function bubble(m,mine,who){
+function hm(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function dayKey(s){var d=new Date(s);return isNaN(d)?'':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
+function dayLbl(s){var d=new Date(s);if(isNaN(d))return'';var k=dayKey(d);return k===dayKey(new Date())?'Hoje':k===dayKey(new Date(Date.now()-864e5))?'Ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}
+function thread(list,fn){var out='',ld='',i,m,o,same=function(a,b){return a&&b&&a.author===b.author&&dayKey(a.at||a.created_at)===dayKey(b.at||b.created_at)};
+  for(i=0;i<list.length;i++){m=list[i];var at=m.at||m.created_at,dk=dayKey(at);if(dk!==ld){ld=dk;out+='<div class="zc-day"><span>'+E(dayLbl(at))+'</span></div>'}
+    o=fn(m);out+=bubble(m,o.mine,o.who,{first:!same(list[i-1],m),last:!same(m,list[i+1])})}
+  return out}
+function bubble(m,mine,who,o){
   var c='',u=ok(m.file_url)?E(m.file_url):'';
   if(u&&m.kind==='image')c+='<img class="zc-img" src="'+u+'" alt="'+E(m.file_name)+'" loading="lazy">';
   else if(u&&m.kind==='audio'){if(m.transcript)TC[u]=m.transcript;c+=player(u,m.duration)+trh(u)}
   else if(u)c+='<a class="zc-file" href="'+u+'" target="_blank" rel="noopener" download="'+E(m.file_name)+'">📎<span>'+E(m.file_name||'arquivo')+'</span><small>'+fs(m.file_size)+'</small></a>';
   if(m.body)c+='<div class="zc-t">'+lk(m.body)+'</div>';
-  return '<div class="zc-b'+(mine?' me':'')+'"><div>'+c+'<small>'+E(who)+' • '+tm(m.at||m.created_at)+'</small></div></div>'
+  var f1=!o||o.first!==false,l1=!o||o.last!==false;
+  return '<div class="zc-b'+(mine?' me':'')+(f1?' first':'')+(l1?' last':'')+'"><div>'+(f1&&!mine?'<span class="zc-who">'+E(who)+'</span>':'')+c+(l1?'<small>'+hm(m.at||m.created_at)+'</small>':'')+'</div></div>'
 }
 document.addEventListener('click',function(e){var i=e.target.closest&&e.target.closest('.zc-img');if(!i)return;var o=document.createElement('div');o.className='zc-lb';o.innerHTML='<img src="'+i.src+'" alt="">';o.onclick=function(){o.remove()};document.body.appendChild(o)});
 function shrink(f){return new Promise(function(res){
@@ -386,9 +441,10 @@ function upload(f,tid){
     if(CF.token&&CF.token())h.Authorization='Bearer '+CF.token();
     return fetch(CF.url+'/storage/v1/object/'+B+'/'+p,{method:'POST',headers:h,body:g}).then(function(r){if(!r.ok)throw r;return{url:CF.url+'/storage/v1/object/public/'+B+'/'+p,name:g.name,size:g.size,type:g.type}})})
 }
+var IC={clip:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>',mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>',send:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.2L4.2 11l8.3 1-8.3 1-2.2 6.2a1 1 0 0 0 1.4 1.2z"/></svg>',trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10.5v6M14 10.5v6"/></svg>'};
 function composer(root,o){
   root.className=(root.className||'')+' zc-cmp';
-  root.innerHTML='<div class="zc-prev" hidden></div><div class="zc-rec" hidden><button class="zc-ib" data-k="cancel" title="Cancelar">🗑</button><span class="zc-dot"></span><b class="zc-tm">0:00</b><span class="zc-hint">Gravando…</span><button class="zc-ib zc-go" data-k="stop" title="Enviar áudio">➤</button></div><div class="zc-bar"><label class="zc-ib" title="Anexar arquivo"><input type="file" multiple hidden accept="image/*,audio/*,.pdf,.zip,.txt,.doc,.docx,.xls,.xlsx">📎</label><textarea rows="1" maxlength="4000" placeholder="Escreva uma mensagem…"></textarea><button class="zc-ib" data-k="mic" title="Gravar áudio">🎤</button><button class="zc-ib zc-go" data-k="send" title="Enviar">➤</button></div><div class="zc-msg"></div>';
+  root.innerHTML='<div class="zc-prev" hidden></div><div class="zc-rec" hidden><button class="zc-ib" data-k="cancel" title="Cancelar">'+IC.trash+'</button><span class="zc-dot"></span><b class="zc-tm">0:00</b><span class="zc-hint">Gravando…</span><button class="zc-ib zc-go" data-k="stop" title="Enviar áudio">'+IC.send+'</button></div><div class="zc-bar"><label class="zc-ib" title="Anexar arquivo"><input type="file" multiple hidden accept="image/*,audio/*,.pdf,.zip,.txt,.doc,.docx,.xls,.xlsx">'+IC.clip+'</label><textarea rows="1" maxlength="4000" placeholder="Escreva uma mensagem…"></textarea><button class="zc-ib" data-k="mic" title="Gravar áudio">'+IC.mic+'</button><button class="zc-ib zc-go" data-k="send" title="Enviar">'+IC.send+'</button></div><div class="zc-msg"></div>';
   var q=function(s){return root.querySelector(s)},ta=q('textarea'),pv=q('.zc-prev'),fi=q('input[type=file]'),ms=q('.zc-msg'),files=[],busy=false,rec=null;
   function note(t){ms.textContent=t||''}
   function drawPrev(){pv.hidden=!files.length;pv.innerHTML=files.map(function(f,i){return '<span class="zc-chip">'+(kind(f.type)==='image'?'🖼':kind(f.type)==='audio'?'🎵':'📎')+' '+E(f.name)+' <button data-rm="'+i+'" aria-label="Remover">✕</button></span>'}).join('')}
@@ -398,7 +454,7 @@ function composer(root,o){
   ta.onpaste=function(e){var l=e.clipboardData&&e.clipboardData.files;if(l&&l.length){e.preventDefault();add(l)}};
   root.ondragover=function(e){e.preventDefault();root.classList.add('drag')};root.ondragleave=function(){root.classList.remove('drag')};
   root.ondrop=function(e){e.preventDefault();root.classList.remove('drag');if(e.dataTransfer.files.length)add(e.dataTransfer.files)};
-  ta.oninput=function(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'};
+  ta.oninput=function(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px';ta.style.overflowY=ta.scrollHeight>140?'auto':'hidden'};
   ta.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();go()}};
   function go(){
     var t=ta.value.trim();if(busy||(!t&&!files.length))return;busy=true;root.classList.add('busy');note(files.length?'Enviando anexo…':'');
@@ -435,7 +491,7 @@ function sub(name,cb){
   if(!window.supabase||chs[name])return;
   try{rc=rc||window.supabase.createClient(CF.url,CF.key);chs[name]=rc.channel(name).on('broadcast',{event:'msg'},cb).subscribe()}catch(e){}
 }
-return{init:init,esc:E,bubble:bubble,composer:composer,sub:sub}
+return{init:init,esc:E,bubble:bubble,thread:thread,composer:composer,sub:sub}
 })();
 
 /* ===== Player de áudio (um único <audio> fora da tela: não é cortado quando o chat atualiza) ===== */
@@ -525,7 +581,7 @@ function updTk(x,f){
   $('#tkh').innerHTML='<span class="id">'+esc(x.id)+'</span><span class="c">'+esc(x.subject)+'<small>'+esc(x.name)+' • '+esc(x.email)+(x.discord?' • '+esc(x.discord):'')+'</small></span>'+tkPill(TS[x.status]||TS.aberto);
   $('#tka').innerHTML=bt('andamento','Em andamento')+bt('fechado','🔒 Fechar ticket','ok')+bt('aberto','Reabrir')+'<button class="btn no" data-a="tkdel">Excluir</button>';
   var m=$('#tkm'),near=f||m.scrollHeight-m.scrollTop-m.clientHeight<140;
-  var h=tkM.map(function(y){var a=y.author==='admin';return ZC.bubble(y,a,a?'Você':x.name)}).join('');
+  var h=ZC.thread(tkM,function(y){var a=y.author==='admin';return{mine:a,who:a?'Você':x.name}});
   if(m._h!==h){m._h=h;m.innerHTML=h;window.zplPaint&&zplPaint()}
   if(near)m.scrollTop=m.scrollHeight
 }
