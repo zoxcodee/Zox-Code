@@ -110,13 +110,13 @@ function draw(t){
   var box=intro_.getBoundingClientRect();
   if(box.bottom<0){requestAnimationFrame(draw);return}
   var goal=still?1:Math.max(0,Math.min(1,-box.top/Math.max(1,box.height-stage.clientHeight)));
-  prog+=(goal-prog)*(still?1:.09);
-  var p=prog,asp=w/h,q0=Math.max(0,1-p/.75),open=q0*q0*(3-2*q0);
+  prog+=(goal-prog)*(still?1:.06);
+  var p=prog,asp=w/h,q0=Math.max(0,Math.min(1,(.65-p)/.45)),open=q0*q0*(3-2*q0);
   var a=p*5+(still?0:t*.00012);
   var tx=-.42*open-.2+(still?0:sy*.25),ty=-.7*open-.15+(still?0:sx*.35);
-  var px=0,py=.22,sc=Math.min(.74,asp*.82);
-  cap.style.opacity=Math.max(0,Math.min(1,(p-.6)/.2));cap.style.transform='translateY('+(1-+cap.style.opacity)*24+'px)';
-  hint.style.opacity=p<.1?1:0;
+  var px=0,py=0,sc=Math.min(.64,asp*.82);
+  cap.style.opacity=Math.max(0,Math.min(1,(p-.67)/.1));cap.style.transform='translateY('+(1-+cap.style.opacity)*24+'px)';
+  hint.style.opacity=p<.2?1:0;
   var xmas=col[0]>col[2],pal=xmas?[col,[1,.74,.2],[.1,.66,.36],[1,.74,.2]]:[col,[0,.8,1],[.45,.3,1],[0,.8,1]];
   gl.clearColor(0,0,0,0);gl.clear(16640);
   gl.uniform1f(U.asp,asp);gl.uniform1f(U.dk,1);gl.uniform1f(U.tm,still?0:t*.0022);
