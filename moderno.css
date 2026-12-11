@@ -29,3 +29,7 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 .service-icon,.feature-icon,.contact-icon{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:64px!important;height:64px!important;border-radius:18px;font-size:30px!important;line-height:1;color:#fff!important;-webkit-text-fill-color:#fff;background:linear-gradient(145deg,var(--accent-color),var(--accent-dark))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px color-mix(in srgb,var(--accent-color) 35%,transparent)}
 .feature-icon{width:48px!important;height:48px!important;border-radius:14px;font-size:24px!important}
 .hero-cats a{display:inline-flex;align-items:center;gap:.4rem}
+/* cards de contato alinhados */
+.contact-box{display:flex!important;flex-direction:column;align-items:center;text-align:center}
+.contact-box .contact-desc{max-width:32ch;min-height:3.4em;margin-bottom:1.25rem!important}
+.contact-box .contact-link{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:200px;height:46px;margin:auto 0 0!important;padding:0!important;border:0;font:600 .95rem/1 inherit;font-family:inherit!important;text-decoration:none}
