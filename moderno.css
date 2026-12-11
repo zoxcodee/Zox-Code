@@ -1,4 +1,4 @@
-#zx-gear{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity .3s}
+#zx-gear,#zx-fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity .3s}
 .cat,.cat .section,.cat .contact-section{background:transparent!important}
 .cat.alt{background:color-mix(in srgb,var(--bg-secondary) 62%,transparent)!important}
 .navbar{background:rgba(20,20,24,.9)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -6,3 +6,8 @@
 .service-card{background:color-mix(in srgb,var(--section-bg) 78%,transparent)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px!important;border:1px solid color-mix(in srgb,var(--accent-color) 18%,var(--border-color))!important}
 .service-card:hover{border-color:var(--accent-color)!important}
 .hero-buttons a,.hero-buttons button{border-radius:999px!important}
+.hero h1{--g:#0066ff,#00c8ff,#7a4dff,#0066ff;background:linear-gradient(90deg,var(--g)) 0 0/200% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;font-size:clamp(2.8rem,8vw,5.5rem)!important;animation:zx-brilho 7s linear infinite}
+.zx-natal .hero h1{--g:#dc2f3f,#f0a818,#17904c,#dc2f3f}
+@keyframes zx-brilho{to{background-position:200% 0}}
+.service-card:hover{background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent-color) 26%,transparent),transparent 70%)!important;box-shadow:0 18px 44px color-mix(in srgb,var(--accent-color) 28%,transparent)!important}
+@media (prefers-reduced-motion:reduce){.hero h1{animation:none}}
