@@ -2,7 +2,15 @@
 (function(){
 var c=document.createElement('canvas');c.id='zx-gear';c.setAttribute('aria-hidden','true');
 var gl=c.getContext('webgl',{alpha:true,antialias:true});if(!gl)return;
-document.body.prepend(c);
+/* abertura própria, antes do conteúdo */
+var intro_=document.createElement('section'),stage=document.createElement('div'),cap=document.createElement('div'),hero=document.querySelector('.hero');
+intro_.id='zx-intro';stage.className='zx-stage';cap.className='zx-cap';
+cap.innerHTML='<h2>Zox Code</h2><p>Sites, sistemas e bots feitos sob encomenda</p>';
+var hint=document.createElement('a');hint.className='zx-hint';hint.href='#inicio';hint.textContent='Role para montar';
+stage.append(c,cap,hint);intro_.append(stage);
+if(hero)hero.before(intro_);else document.body.prepend(intro_);
+var nav=document.querySelector('.navbar');function medir(){var n=nav?nav.offsetHeight:0;stage.style.top=n+'px';stage.style.height='calc(100svh - '+n+'px)'}
+medir();addEventListener('resize',medir);
 var TAU=Math.PI*2;
 function gear(N,R,spokes){
   var v=[],D=.14,H=.11;
@@ -48,10 +56,10 @@ function theme(){
   if(h.length===6)col=[0,2,4].map(function(i){return parseInt(h.substr(i,2),16)/255});
   var m=getComputedStyle(document.body).backgroundColor.match(/\d+/g);
   var t=document.documentElement.getAttribute('data-theme');dk=t?+(t==='dark'):+(m&&+m[0]<128);
-  c.style.opacity=dk?.5:.4;
+  
 }
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
-var still=matchMedia('(prefers-reduced-motion: reduce)').matches,cur=scrollY,mx=0,my=0,sx=0,sy=0,t0=0,last=scrollY,heat=0,sparks=[];
+var prog=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches,cur=scrollY,mx=0,my=0,sx=0,sy=0,t0=0,last=scrollY,heat=0,sparks=[];
 /* trem de engrenagens: [dentes, pai, direção do encaixe, profundidade ao desmontar] */
 var G=[[20,-1,0,0],[10,0,-2.5,1.1],[14,0,.65,-1.2],[8,2,-.35,1.5]],R=.0465;
 G.forEach(function(g,i){g.m=gear(g[0],g[0]*R,i%2?5:6);var P=G[g[1]],d=P?(P[0]+g[0])*R:0;
@@ -84,7 +92,7 @@ function drawLogo(w,h,o,px,py,sc,dark){
   r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.5,'rgba(190,235,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');
   g.globalCompositeOperation='source-atop';g.fillStyle=r;g.fillRect(0,0,L,L);
   var cx=(1+px*.6/(w/h))*w/2,cy=(1-py*.6)*h/2+Math.sin(T*.0012)*6,S=sc*.6*h/2*1.4,n=4,q=L/n,z0=S/L;
-  f.save();f.globalAlpha=(dark?.6:.55)*(1-o*.35);
+  f.save();f.globalAlpha=(1-o*.3);
   for(var i=0;i<n*n*2;i++){var c0=(i>>1)%n,r0=(i>>1)/n|0,up=i&1,
     P=up?[[0,0],[1,0],[1,1]]:[[0,0],[1,1],[0,1]],mx=(c0+(up?.67:.33))*q,my=(r0+(up?.33:.67))*q,rx=Math.sin(i*91.7),ry=Math.cos(i*47.3);
     f.save();f.translate(cx+(mx-L/2)*z0+rx*o*S*1.4,cy+(my-L/2)*z0+ry*o*S*1.4);f.rotate(rx*o*4);f.scale(z0,z0);
@@ -99,20 +107,26 @@ function draw(t){
   t0=t0||t;var intro=still?0:Math.pow(1-Math.min(1,(t-t0)/2200),3);
   cur+=(scrollY-cur)*(still?1:.08);sx+=(mx-sx)*.05;sy+=(my-sy)*.05;
   heat=Math.min(1,heat*.92+Math.abs(scrollY-last)*.01);last=scrollY;
-  var p=cur/Math.max(1,document.documentElement.scrollHeight-innerHeight),asp=w/h,wide=asp>1;
-  var a=cur*.0032+(still?0:t*.00008),q0=Math.max(0,1-p/.4),open=q0*q0*(3-2*q0)+intro;
-  var tx=-.45+Math.sin(p*TAU)*.25+(still?0:sy*.35),ty=-.5+Math.sin(p*Math.PI*3)*.65+(still?0:sx*.5);
-  var px=(wide?asp*.9:.35)*(p<.4?open:Math.sin((p-.4)/.6*Math.PI*1.5)),py=.1-Math.sin(p*TAU)*.35,sc=(wide?1.05:.7);
+  var box=intro_.getBoundingClientRect();
+  if(box.bottom<0){requestAnimationFrame(draw);return}
+  var goal=still?1:Math.max(0,Math.min(1,-box.top/Math.max(1,box.height-stage.clientHeight)));
+  prog+=(goal-prog)*(still?1:.09);
+  var p=prog,asp=w/h,q0=Math.max(0,1-p/.75),open=q0*q0*(3-2*q0);
+  var a=p*5+(still?0:t*.00012);
+  var tx=-.42*open-.2+(still?0:sy*.25),ty=-.7*open-.15+(still?0:sx*.35);
+  var px=0,py=.22,sc=Math.min(.74,asp*.82);
+  cap.style.opacity=Math.max(0,Math.min(1,(p-.6)/.2));cap.style.transform='translateY('+(1-+cap.style.opacity)*24+'px)';
+  hint.style.opacity=p<.1?1:0;
   var xmas=col[0]>col[2],pal=xmas?[col,[1,.74,.2],[.1,.66,.36],[1,.74,.2]]:[col,[0,.8,1],[.45,.3,1],[0,.8,1]];
   gl.clearColor(0,0,0,0);gl.clear(16640);
-  gl.uniform1f(U.asp,asp);gl.uniform1f(U.dk,dk);gl.uniform1f(U.tm,still?0:t*.0022);
+  gl.uniform1f(U.asp,asp);gl.uniform1f(U.dk,1);gl.uniform1f(U.tm,still?0:t*.0022);
   gl.uniform2f(U.tilt,tx,ty);gl.uniform2f(U.pos,px,py);gl.uniform1f(U.s,sc);gl.uniform1f(U.br,open);
   G.forEach(function(g,i){var P=G[g[1]];g.a=P?-(P.a-g[2])*P[0]/g[0]+g[2]+Math.PI+Math.PI/g[0]:a;
     gl.bindBuffer(gl.ARRAY_BUFFER,g.m.b);gl.vertexAttribPointer(A,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(B,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(K,3,gl.FLOAT,false,36,24);
     gl.uniform3fv(U.col,pal[i]);gl.uniform1f(U.a,g.a);gl.uniform3f(U.off,g.x,g.y,g[3]*open);gl.drawArrays(gl.TRIANGLES,0,g.m.n)});
   /* faíscas no ponto de encaixe quando o cliente rola */
   f.clearRect(0,0,w,h);
-  drawLogo(w,h,open,px,py,sc,dk);
+  drawLogo(w,h,open,px,py,sc,1);
   if(!still&&heat>.08&&open<.35){var g=G[1+(Math.random()*3|0)],P=G[g[1]],
     X=(P.x+P[0]*R*Math.cos(g[2]))*sc,Y=(P.y+P[0]*R*Math.sin(g[2]))*sc,
     y1=Y*Math.cos(tx),z1=Y*Math.sin(tx),X2=X*Math.cos(ty)+z1*Math.sin(ty)+px,z2=-X*Math.sin(ty)+z1*Math.cos(ty)-4,
