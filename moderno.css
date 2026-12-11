@@ -1,0 +1,8 @@
+#zx-gear{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity .3s}
+.cat,.cat .section,.cat .contact-section{background:transparent!important}
+.cat.alt{background:color-mix(in srgb,var(--bg-secondary) 62%,transparent)!important}
+.navbar{background:rgba(20,20,24,.9)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero h1{letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
+.service-card{background:color-mix(in srgb,var(--section-bg) 78%,transparent)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px!important;border:1px solid color-mix(in srgb,var(--accent-color) 18%,var(--border-color))!important}
+.service-card:hover{border-color:var(--accent-color)!important}
+.hero-buttons a,.hero-buttons button{border-radius:999px!important}
