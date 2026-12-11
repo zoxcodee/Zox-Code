@@ -24,3 +24,8 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 .zx-hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;color:#b8c2d6;font-size:.9rem;text-decoration:none;transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){#zx-intro{height:100vh}.zx-hint{display:none}}
 @media (max-width:600px){.zx-cap{bottom:17%;padding:0 2rem}.zx-hint{bottom:12%}}
+/* ícones */
+.zx-ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.service-icon,.feature-icon,.contact-icon{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:64px!important;height:64px!important;border-radius:18px;font-size:30px!important;line-height:1;color:#fff!important;-webkit-text-fill-color:#fff;background:linear-gradient(145deg,var(--accent-color),var(--accent-dark))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px color-mix(in srgb,var(--accent-color) 35%,transparent)}
+.feature-icon{width:48px!important;height:48px!important;border-radius:14px;font-size:24px!important}
+.hero-cats a{display:inline-flex;align-items:center;gap:.4rem}
