@@ -7,7 +7,7 @@ var TAU=Math.PI*2;
 function gear(N,R,spokes){
   var v=[],D=.14,H=.11;
   function tri(a,b,d){var u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],
-    n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];[a,b,d].forEach(function(p){v.push(p[0],p[1],p[2],n[0],n[1],n[2])})}
+    n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];var mx=(a[0]+b[0]+d[0])/3,my=(a[1]+b[1]+d[1])/3,id=Math.floor((Math.atan2(my,mx)+Math.PI)/TAU*9)+(Math.hypot(mx,my)>R*.6?10:20)+N*31,h=function(m){var x=Math.sin(id*m)*43758.5;return(x-Math.floor(x))*2-1},k=[h(12.9),h(78.2),h(37.7)];[a,b,d].forEach(function(p){v.push(p[0],p[1],p[2],n[0],n[1],n[2],k[0],k[1],k[2])})}
   function quad(a,b,d,e){tri(a,b,d);tri(a,d,e)}
   function P(r,a,z){return[r*Math.cos(a),r*Math.sin(a),z]}
   function ring(outer,inner,h){ /* outer: lista [raio,ângulo] */
@@ -27,28 +27,28 @@ function gear(N,R,spokes){
     quad(p(r0,-1,-h),p(r1,-1,-h),p(r1,-1,h),p(r0,-1,h));
     quad(p(r0,1,h),p(r1,1,h),p(r1,1,-h),p(r0,1,-h));}
   var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
-  return{b:buf,n:v.length/6};
+  return{b:buf,n:v.length/9};
 }
 function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s}
 var pr=gl.createProgram();
-gl.attachShader(pr,sh(35633,'attribute vec3 p,n;uniform float a,s,asp;uniform vec3 off;uniform vec2 tilt,pos;varying vec3 N,V,L;'+
+gl.attachShader(pr,sh(35633,'attribute vec3 p,n,k;uniform float a,s,asp,br;uniform vec3 off;uniform vec2 tilt,pos;varying vec3 N,V,L;'+
 'mat3 rz(float t){return mat3(cos(t),sin(t),0.,-sin(t),cos(t),0.,0.,0.,1.);}'+
 'void main(){float x=tilt.x,y=tilt.y;mat3 T=mat3(cos(y),0.,-sin(y),0.,1.,0.,sin(y),0.,cos(y))*mat3(1.,0.,0.,0.,cos(x),sin(x),0.,-sin(x),cos(x));'+
-'vec3 q=T*(rz(a)*p+off)*s+vec3(pos,-4.);L=p;N=T*rz(a)*n;V=-q;gl_Position=vec4(q.x*2.4/asp,q.y*2.4,-1.02*q.z-.2,-q.z);}'));
+'vec3 q=T*(rz(a+br*k.x*2.5)*p+k*br*1.7+off)*s+vec3(pos,-4.);L=p;N=T*rz(a)*n;V=-q;gl_Position=vec4(q.x*2.4/asp,q.y*2.4,-1.02*q.z-.2,-q.z);}'));
 gl.attachShader(pr,sh(35632,'precision mediump float;uniform vec3 col;uniform float dk,tm;varying vec3 N,V,L;'+
 'void main(){vec3 n=normalize(N),v=normalize(V),l=normalize(vec3(-.5,.7,.6));float d=max(dot(n,l),0.),'+
 'sp=pow(max(dot(n,normalize(l+v)),0.),28.),f=pow(1.-abs(dot(n,v)),2.);'+
 'vec3 metal=mix(vec3(.34,.38,.48),vec3(.09,.1,.13),dk);vec3 c=metal*(.55+.6*d)+col*(.22+.35*max(dot(n,vec3(.8,-.5,.2)),0.)+f*.9)+sp*.7;c+=(col*1.4+.25)*pow(max(sin(length(L.xy)*7.-tm),0.),30.);gl_FragColor=vec4(c,1.);}'));
 gl.linkProgram(pr);gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);
-var U={};['a','s','asp','off','tilt','pos','col','dk','tm'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k)});
-var A=gl.getAttribLocation(pr,'p'),B=gl.getAttribLocation(pr,'n');gl.enableVertexAttribArray(A);gl.enableVertexAttribArray(B);
+var U={};['a','s','asp','off','tilt','pos','col','dk','tm','br'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k)});
+var A=gl.getAttribLocation(pr,'p'),B=gl.getAttribLocation(pr,'n');gl.enableVertexAttribArray(A);gl.enableVertexAttribArray(B);var K=gl.getAttribLocation(pr,'k');gl.enableVertexAttribArray(K);
 var col=[0,.4,1],dk=0;
 function theme(){
   var h=getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim().slice(1);
   if(h.length===6)col=[0,2,4].map(function(i){return parseInt(h.substr(i,2),16)/255});
   var m=getComputedStyle(document.body).backgroundColor.match(/\d+/g);
   var t=document.documentElement.getAttribute('data-theme');dk=t?+(t==='dark'):+(m&&+m[0]<128);
-  c.style.opacity=dk?.6:.42;
+  c.style.opacity=dk?.5:.4;
 }
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches,cur=scrollY,mx=0,my=0,sx=0,sy=0,t0=0,last=scrollY,heat=0,sparks=[];
@@ -62,6 +62,18 @@ addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clien
   k.style.setProperty('--mx',x*100+'%');k.style.setProperty('--my',y*100+'%');
   k.style.setProperty('transform','perspective(700px) rotateX('+(.5-y)*9+'deg) rotateY('+(x-.5)*9+'deg) translateY(-6px)','important');
   k.onpointerleave=function(){k.style.removeProperty('transform')}},{passive:true});
+var logo=new Image();logo.src='./zox-logo.png';
+/* logo no centro da engrenagem: despedaçada junto com ela */
+function drawLogo(w,h,o,px,py,sc,dark){
+  if(!logo.naturalWidth)return;
+  var cx=(1+px*.6/(w/h))*w/2,cy=(1-py*.6)*h/2,S=sc*.6*h/2*1.15,u=logo.naturalWidth,n=5,cell=S/n;
+  f.save();f.globalAlpha=Math.max(0,1-o*1.4)*(dark?.65:.4);f.fillStyle='#0b0f1a';f.shadowColor='#0066ff';f.shadowBlur=40;
+  f.beginPath();f.arc(cx,cy,S*.55,0,TAU);f.fill();f.shadowBlur=0;f.globalAlpha=dark?.5:.4;
+  for(var i=0;i<n*n;i++){var x=i%n,y=i/n|0,rx=Math.sin(i*91.7),ry=Math.cos(i*47.3);
+    f.save();f.translate(cx-S/2+(x+.5)*cell+rx*o*S*1.3,cy-S/2+(y+.5)*cell+ry*o*S*1.3);f.rotate(rx*o*3);
+    f.drawImage(logo,u*(.12+x*.76/n),u*(.13+y*.76/n),u*.76/n,u*.76/n,-cell/2,-cell/2,cell+1,cell+1);f.restore()}
+  f.restore();
+}
 function draw(t){
   var d=Math.min(devicePixelRatio||1,1.5),w=c.clientWidth*d|0,h=c.clientHeight*d|0;
   if(c.width!==w||c.height!==h){c.width=fx.width=w;c.height=fx.height=h;gl.viewport(0,0,w,h)}
@@ -69,18 +81,19 @@ function draw(t){
   cur+=(scrollY-cur)*(still?1:.08);sx+=(mx-sx)*.05;sy+=(my-sy)*.05;
   heat=Math.min(1,heat*.92+Math.abs(scrollY-last)*.01);last=scrollY;
   var p=cur/Math.max(1,document.documentElement.scrollHeight-innerHeight),asp=w/h,wide=asp>1;
-  var a=cur*.0032+(still?0:t*.00008),open=Math.pow(Math.sin(p*Math.PI*2),2)+intro*3;
+  var a=cur*.0032+(still?0:t*.00008),q0=Math.max(0,1-p/.4),open=q0*q0*(3-2*q0)+intro;
   var tx=-.45+Math.sin(p*TAU)*.25+(still?0:sy*.35),ty=-.5+Math.sin(p*Math.PI*3)*.65+(still?0:sx*.5);
-  var px=(wide?asp*.9:.35)*Math.cos(p*Math.PI*3),py=.1-Math.sin(p*TAU)*.35,sc=(wide?1.05:.7);
+  var px=(wide?asp*.9:.35)*(p<.4?open:Math.sin((p-.4)/.6*Math.PI*1.5)),py=.1-Math.sin(p*TAU)*.35,sc=(wide?1.05:.7);
   var xmas=col[0]>col[2],pal=xmas?[col,[1,.74,.2],[.1,.66,.36],[1,.74,.2]]:[col,[0,.8,1],[.45,.3,1],[0,.8,1]];
   gl.clearColor(0,0,0,0);gl.clear(16640);
   gl.uniform1f(U.asp,asp);gl.uniform1f(U.dk,dk);gl.uniform1f(U.tm,still?0:t*.0022);
-  gl.uniform2f(U.tilt,tx,ty);gl.uniform2f(U.pos,px,py);gl.uniform1f(U.s,sc);
+  gl.uniform2f(U.tilt,tx,ty);gl.uniform2f(U.pos,px,py);gl.uniform1f(U.s,sc);gl.uniform1f(U.br,open);
   G.forEach(function(g,i){var P=G[g[1]];g.a=P?-(P.a-g[2])*P[0]/g[0]+g[2]+Math.PI+Math.PI/g[0]:a;
-    gl.bindBuffer(gl.ARRAY_BUFFER,g.m.b);gl.vertexAttribPointer(A,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(B,3,gl.FLOAT,false,24,12);
-    gl.uniform3fv(U.col,pal[i]);gl.uniform1f(U.a,g.a);gl.uniform3f(U.off,g.x*(1+open*.25),g.y*(1+open*.25),g[3]*open);gl.drawArrays(gl.TRIANGLES,0,g.m.n)});
+    gl.bindBuffer(gl.ARRAY_BUFFER,g.m.b);gl.vertexAttribPointer(A,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(B,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(K,3,gl.FLOAT,false,36,24);
+    gl.uniform3fv(U.col,pal[i]);gl.uniform1f(U.a,g.a);gl.uniform3f(U.off,g.x,g.y,g[3]*open);gl.drawArrays(gl.TRIANGLES,0,g.m.n)});
   /* faíscas no ponto de encaixe quando o cliente rola */
   f.clearRect(0,0,w,h);
+  drawLogo(w,h,open,px,py,sc,dk);
   if(!still&&heat>.08&&open<.35){var g=G[1+(Math.random()*3|0)],P=G[g[1]],
     X=(P.x+P[0]*R*Math.cos(g[2]))*sc,Y=(P.y+P[0]*R*Math.sin(g[2]))*sc,
     y1=Y*Math.cos(tx),z1=Y*Math.sin(tx),X2=X*Math.cos(ty)+z1*Math.sin(ty)+px,z2=-X*Math.sin(ty)+z1*Math.cos(ty)-4,
