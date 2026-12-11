@@ -33,3 +33,6 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 .contact-box{display:flex!important;flex-direction:column;align-items:center;text-align:center}
 .contact-box .contact-desc{max-width:32ch;min-height:3.4em;margin-bottom:1.25rem!important}
 .contact-box .contact-link{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:200px;height:46px;margin:auto 0 0!important;padding:0!important;border:0;font:600 .95rem/1 inherit;font-family:inherit!important;text-decoration:none}
+/* botão de tema: no toque o :hover ficava preso, branco sobre branco */
+.theme-toggle:hover,.theme-toggle:focus,.theme-toggle:active{background:#333!important;color:#fff!important;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.theme-toggle:hover{background:#444!important}}
