@@ -65,10 +65,10 @@
 
     /* --- Bolas flutuantes (enfeites soltos) --- */
     var balls = [];
-    [[RED, -4.2, 1.6, .5], [GOLD, -3.4, -1.4, .38], [WHITE, 4.6, 2.0, .34], [RED, -2.6, 2.6, .28], [GOLD, 3.7, -2.3, .42]].forEach(function (b, i) {
+    [[RED, -1.5, 1.6, .3], [GOLD, 2.0, -.7, .3], [WHITE, 2.1, 1.7, .24], [RED, -1.45, -1.0, .24]].forEach(function (b, i) {
       var m = new T.Mesh(new T.SphereGeometry(b[3], 24, 24), mat(b[0], .75, .22));
       var cap = new T.Mesh(new T.CylinderGeometry(.06, .06, .12, 8), mat(GOLD, .9, .2)); cap.position.y = b[3] + .05; m.add(cap);
-      m.position.set(b[1], b[2], -1 - i * .3); m.userData = { y: b[2], p: i * 1.3 }; rig.add(m); balls.push(m);
+      m.position.set(b[1], b[2], -.6 - i * .2); m.userData = { y: b[2], p: i * 1.3 }; rig.add(m); balls.push(m);
     });
 
     /* --- Neve --- */
@@ -83,8 +83,15 @@
       cam.aspect = w / h; cam.updateProjectionMatrix();
       var hw = Math.tan(20 * Math.PI / 180) * 10 * cam.aspect;
       var wide = cam.aspect > 1.15;
-      rig.position.x = wide ? hw * .62 : hw * .55; rig.scale.setScalar(wide ? 1 : .62); rig.position.y = wide ? 0 : -.8;
-      balls.forEach(function (b, i) { b.visible = wide || i < 2; });
+      if (wide) {
+        /* desktop: árvore no canto direito, inteira na tela e longe do texto central */
+        var sc = Math.max(.6, Math.min(1, h / 620));
+        rig.scale.setScalar(sc); rig.position.x = hw * .70; rig.position.y = -.1;
+      } else {
+        /* celular: árvore centralizada, pequena, como detalhe de fundo (sem cortar nas bordas) */
+        rig.scale.setScalar(Math.max(.4, Math.min(.62, hw * .26))); rig.position.x = 0; rig.position.y = -.5;
+      }
+      balls.forEach(function (b) { b.visible = wide; });
     }
     layout(); addEventListener('resize', layout);
     cv.classList.add('on');
