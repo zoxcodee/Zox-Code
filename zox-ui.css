@@ -1,0 +1,90 @@
+/* Zox Code • camada de refinamento visual
+   Carregada por último: ajusta tokens, hierarquia, contraste e estados sem tocar na lógica do site. */
+
+/* ---------- Tokens (escalas fixas: espaço 4/8/16/24/32/48/64) ---------- */
+:root{
+  --sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:24px;--sp-5:32px;--sp-6:48px;--sp-7:64px;
+  --font-display:'Sora',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --text-secondary:#475467;
+  --text-muted:#667085;                 /* antes #999 (contraste 2.8:1); agora 5.0:1 */
+  --border-color:#e4e7ec;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --shadow-md:0 2px 4px rgba(16,24,40,.05),0 8px 16px rgba(16,24,40,.08);
+  --shadow-lg:0 4px 6px rgba(16,24,40,.04),0 16px 32px rgba(16,24,40,.12);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+[data-theme="dark"]{
+  --bg-primary:#0d0f14;--bg-secondary:#14171f;--bg-tertiary:#1c202a;--section-bg:#14171f;
+  --border-color:#2a303c;--surface-hover:#1c202a;
+  --text-secondary:#c3cad4;--text-muted:#98a2b3;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 2px 4px rgba(0,0,0,.3),0 8px 16px rgba(0,0,0,.35);
+  --shadow-lg:0 4px 6px rgba(0,0,0,.3),0 16px 32px rgba(0,0,0,.45);
+}
+
+/* ---------- Tipografia ---------- */
+h1,h2,h3,.logo-text,.stat-number,.plan-price,.plan-name,.clone-price-value{font-family:var(--font-display)}
+.section-title{font-size:clamp(1.75rem,4vw,2.25rem);letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
+.section-subtitle{max-width:60ch;margin-inline:auto;color:var(--text-secondary);line-height:1.65}
+.service-card p,.feature-content p,.step p,.contact-desc{line-height:1.65;color:var(--text-secondary)}
+.eyebrow{text-transform:none;letter-spacing:.01em;font-weight:600;font-size:.8125rem}
+
+/* ---------- Hero: hierarquia clara, brilho fixo (a animação fica por conta da entrada) ---------- */
+.hero{padding:var(--sp-7) var(--sp-4) var(--sp-6)}
+.hero h1{animation:none;background-position:0 0}
+.hero > p{max-width:56ch;margin-inline:auto;color:var(--text-secondary);font-size:1.0625rem;line-height:1.65}
+.hero-stats{margin-block:var(--sp-5)}
+.stat-number{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat-label{font-size:.8125rem;color:var(--text-muted)}
+
+/* ---------- Profundidade: sombra pequena em repouso, maior ao elevar ---------- */
+.service-card,.feature-item,.step,.plan-card,.contact-box,.faq-item,.testimonial{box-shadow:var(--shadow-sm)}
+.service-card,.plan-card,.contact-box,.feature-item,.step{transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease)}
+@media (hover:hover){
+  .plan-card:hover,.contact-box:hover,.feature-item:hover,.step:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .plan-card.featured:hover{transform:scale(1.05) translateY(-4px)}
+}
+.plan-card.featured{box-shadow:var(--shadow-lg),0 0 0 1px var(--accent-color)}
+.plan-price{font-size:2.25rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.plan-price-sub{color:var(--text-muted);font-size:.875rem}
+.plan-features li{line-height:1.5}
+@media (max-width:900px){.plan-card.featured,.plan-card.featured:hover{transform:none}}
+
+/* ---------- Botões: estados distintos e retorno imediato ao toque ---------- */
+.btn-primary,.btn-secondary,.plan-cta,.shop-tab,.discord-btn,.contact-link,.server-clone-cta,.custom-site-cta,.partnership-btn,.theme-toggle{
+  transition:transform .15s var(--ease),box-shadow .2s var(--ease),background-color .2s,border-color .2s,color .2s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn-primary,.plan-cta,.server-clone-cta,.custom-site-cta{box-shadow:var(--shadow-sm)}
+@media (hover:hover){
+  .btn-primary:hover,.plan-cta:hover,.server-clone-cta:hover,.custom-site-cta:hover,.discord-btn:hover{
+    transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--accent-color) 35%,transparent)}
+}
+.btn-primary:active,.btn-secondary:active,.plan-cta:active,.shop-tab:active,.discord-btn:active,
+.contact-link:active,.server-clone-cta:active,.custom-site-cta:active,.partnership-btn:active{
+  transform:translateY(1px) scale(.97);box-shadow:none;transition-duration:.05s}
+.plan-cta,.btn-primary,.btn-secondary,.shop-tab,.contact-link{min-height:44px}   /* alvo de toque confortável */
+
+/* ---------- FAQ ---------- */
+.faq-header{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.faq-toggle{transition:transform .25s var(--ease)}
+.faq-item.active .faq-toggle{transform:rotate(180deg)}
+
+/* ---------- Foco visível (teclado) ---------- */
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent-color);outline-offset:3px;border-radius:8px}
+.navbar :focus-visible{outline-color:#6aa6ff}
+
+/* ---------- Navbar e progresso de leitura ---------- */
+.navbar{transition:box-shadow .25s var(--ease)}
+.navbar.is-stuck{box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#zx-progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:120;pointer-events:none;
+  background:linear-gradient(90deg,#0066ff,#00c8ff);transform:scaleX(0);transform-origin:0 50%}
+.zx-skip{position:absolute;left:var(--sp-3);top:-80px;z-index:200;padding:var(--sp-2) var(--sp-3);border-radius:8px;
+  background:var(--accent-color);color:#fff;font-weight:600;text-decoration:none;transition:top .2s var(--ease)}
+.zx-skip:focus{top:var(--sp-3)}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  #zx-progress{display:none}
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Suporte — Zox Code</title><meta name="theme-color" content="#3a1016"><style>
+<html lang="pt-BR" class="zg-dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Suporte — Zox Code</title><meta name="theme-color" content="#3a1016"><style>
 :root{--bg:#0f0f0f;--s1:#1a1a1a;--s2:#242424;--bd:#333;--tx:#fff;--t2:#c0c0c0;--t3:#808080;--ac:#dc2f3f}
 *{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;height:100dvh}
@@ -221,7 +221,9 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden;padding-bottom:env(saf
 
 @media(max-width:700px){.xm-lights{height:30px}.logo-img::after{left:-8px;top:-15px;width:32px;height:28px}.hero{padding-bottom:5.5rem!important}}
 @media(prefers-reduced-motion:reduce){.xm-b{animation:none;opacity:.9}.xm-snow{display:none}}
-</style><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('emb')</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script></head><body><div class="top"><b>Central de Suporte<small>Zox Code</small></b><button class="btn" data-go="home">Meus tickets</button><button class="btn p" style="margin:0" data-go="new">+ Novo ticket</button><button class="btn" data-go="track">Protocolo</button></div><div class="main"><div class="side" id="list"></div><div class="chat" id="pane"></div></div><script>
+</style><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('emb')</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><link rel="stylesheet" href="./zox-glass.css">
+<script src="./zox-glass.js" defer></script>
+</head><body><div class="top"><b>Central de Suporte<small>Zox Code</small></b><button class="btn" data-go="home">Meus tickets</button><button class="btn p" style="margin:0" data-go="new">+ Novo ticket</button><button class="btn" data-go="track">Protocolo</button></div><div class="main"><div class="side" id="list"></div><div class="chat" id="pane"></div></div><script>
 var ZC=(function(){
 var CF={},B='ticket-files',MAX=10*1024*1024,chs={},rc=null;
 var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -623,4 +625,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)T.fo
     nr.insertBefore(b,nr.firstChild)
   }
 })();
-</script></body></html>
+</script><script src="./legal.js"></script>
+</body></html>

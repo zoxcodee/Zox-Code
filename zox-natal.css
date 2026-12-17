@@ -1,0 +1,17 @@
+/* Zox Code • tema de Natal (vermelho, pinheiro, dourado). Ativado por html.zx-natal */
+html.zx-natal{--accent-color:#d42426;--accent-dark:#a31a1c;--natal-green:#165b33;--natal-gold:#f0b429;
+  --bg-primary:#fffaf6;--bg-secondary:#f8efe8;--bg-tertiary:#f1e5db;--border-color:#ecdcd0}
+html.zx-natal[data-theme="dark"]{--bg-primary:#0f0b0c;--bg-secondary:#171112;--bg-tertiary:#201718;--section-bg:#171112;--border-color:#33262a;--accent-color:#e5383b}
+.zx-natal .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(212,36,38,.10),rgba(22,91,51,.07))}
+.zx-natal .hero>*:not(#zx-natal-cv){position:relative;z-index:1}
+.zx-natal .eyebrow{color:var(--accent-color);background:rgba(212,36,38,.10);border-color:rgba(212,36,38,.28)}
+.zx-natal #zx-progress{background:linear-gradient(90deg,#d42426,#f0b429)}
+.zx-natal .plan-card.featured{border-color:var(--natal-gold);box-shadow:var(--shadow-lg),0 0 0 1px var(--natal-gold)}
+.zx-natal .plan-badge{background:var(--natal-gold);color:#3b2a00}
+.zx-natal .plan-features li:before{color:var(--natal-green)}
+[data-theme="dark"].zx-natal .plan-features li:before{color:#4ade80}
+.zx-natal .theme-toggle:hover{background:#3a1c1e!important}
+/* cena 3D: atrás do texto, sem capturar toque/clique */
+#zx-natal-cv{position:absolute!important;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s var(--ease,ease)}
+#zx-natal-cv.on{opacity:1}
+@media (max-width:640px){#zx-natal-cv.on{opacity:.55}}

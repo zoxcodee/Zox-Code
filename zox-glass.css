@@ -1,0 +1,507 @@
+/* ==========================================================================
+   Zox Code • Vidro líquido 3D (estilo iOS) para TODOS os botões e categorias
+   Carregar por último. Funciona no celular (toque) e no PC (mouse).
+   Para desligar tudo: apague a linha <link ... zox-glass.css> das páginas.
+   ========================================================================== */
+@property --zg-spa{syntax:'<number>';inherits:false;initial-value:0}
+
+/* ---------- Tokens: escuro por padrão; claro só no tema claro do index ---------- */
+:root{
+  --zgc-fill:rgba(255,255,255,.10);--zgc-ink:#fff;--zgc-rim:rgba(255,255,255,.20);
+  --zgc-hi:rgba(255,255,255,.55);--zgc-lo:rgba(255,255,255,.10);
+  --zgc-edge:rgba(0,0,0,.38);--zgc-drop:rgba(0,0,0,.42);
+}
+html:not([data-theme="dark"]):not(.zg-dark){
+  --zgc-fill:rgba(244,247,255,.62);--zgc-ink:var(--text-primary,#1a1a1a);--zgc-rim:rgba(20,30,60,.12);
+  --zgc-hi:rgba(255,255,255,1);--zgc-lo:rgba(255,255,255,.7);
+  --zgc-edge:rgba(30,45,90,.16);--zgc-drop:rgba(30,50,100,.26);
+}
+/* a barra de cima e o menu do celular são sempre escuros */
+.navbar,.zx-mm{
+  --zgc-fill:rgba(255,255,255,.10);--zgc-ink:#fff;--zgc-rim:rgba(255,255,255,.20);
+  --zgc-hi:rgba(255,255,255,.55);--zgc-lo:rgba(255,255,255,.10);
+  --zgc-edge:rgba(0,0,0,.38);--zgc-drop:rgba(0,0,0,.42);
+}
+
+/* ---------- Vidro completo: camadas de brilho + borda de luz + espessura 3D ---------- */
+html body .btn-primary:not(#zg),
+html body .btn-secondary:not(#zg),
+html body .plan-cta:not(#zg),
+html body .contact-link:not(#zg),
+html body .custom-site-cta:not(#zg),
+html body .partnership-btn:not(#zg),
+html body .zc-bt:not(#zg),
+html body .rv-bt:not(#zg),
+html body .zd-bt .zd-p:not(#zg),
+html body .btn.p:not(#zg),
+html body .pf-dbtn[data-act=demo]:not(#zg),
+html body .zc-go:not(#zg),
+html body .shop-tab.on:not(#zg),
+html body .tab.on:not(#zg),
+html body .discord-btn:not(#zg),
+html body .zc-fab:not(#zg),
+html body .zs-fab:not(#zg),
+html body .social-btn:not(#zg),
+html body .server-clone-cta:not(#zg),
+html body .zx-b:not(#zg),
+html body .btn.dng:not(#zg),
+html body .shop-tab:not(#zg),
+html body .hero-cats a:not(#zg),
+html body .zc-bt.ghost:not(#zg),
+html body .pf-dbtn:not(#zg),
+html body .zxpv-x:not(#zg),
+html body .rv-x:not(#zg),
+html body .zc-x:not(#zg),
+html body .theme-toggle:not(#zg),
+html body .zx-burger:not(#zg),
+html body .zx-top:not(#zg),
+html body .btn:not(#zg),
+html body .tab:not(#zg),
+html body .zc-ib:not(#zg),
+html body .zc-chip:not(#zg),
+html body .zc-mc:not(#zg),
+html body .zc-q button:not(#zg),
+html body label.btn:not(#zg),
+html body .zc-nb:not(#zg),
+html body .zx-b.zx-ghost:not(#zg),
+html body .btn.on:not(#zg),
+html body .zc-mc.on:not(#zg),
+html body .rv-open:not(#zg),
+html body .btn.no:not(#zg){
+  --zg-fill:var(--zgc-fill);--zg-ink:var(--zgc-ink);--zg-edge:var(--zgc-edge);--zg-glow:rgba(0,0,0,0);
+  --zg-hue:var(--accent-color,var(--ac,#0066ff));--zg-ts:none;--zg-ring:0 0 0 0 transparent;
+  --rx:0deg;--ry:0deg;--ty:0px;--sc:1;--zg-th:2px;
+  background-color:transparent!important;
+  background-image:
+    radial-gradient(110px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,var(--zg-spa)),transparent 70%),
+    linear-gradient(105deg,transparent 38%,rgba(255,255,255,.40) 50%,transparent 62%),
+    linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.07) 46%,rgba(255,255,255,0) 54%,rgba(255,255,255,.13) 100%),
+    linear-gradient(var(--zg-fill),var(--zg-fill))!important;
+  background-size:100% 100%,260% 100%,100% 100%,100% 100%;
+  background-position:0 0,150% 0,0 0,0 0;
+  background-repeat:no-repeat;
+  -webkit-backdrop-filter:blur(16px) saturate(1.9);backdrop-filter:blur(16px) saturate(1.9);
+  color:var(--zg-ink)!important;text-shadow:var(--zg-ts);
+  box-shadow:
+    inset 0 1px 0 var(--zgc-hi),
+    inset 0 0 0 1px var(--zgc-rim),
+    inset 0 -1px 0 var(--zgc-lo),
+    0 var(--zg-th) 0 var(--zg-edge),
+    0 10px 22px -8px var(--zg-glow),
+    0 14px 26px -12px var(--zgc-drop),
+    var(--zg-ring)!important;
+  -webkit-tap-highlight-color:transparent;
+}
+html body .btn-primary:not(#zg),
+html body .btn-secondary:not(#zg),
+html body .plan-cta:not(#zg),
+html body .contact-link:not(#zg),
+html body .custom-site-cta:not(#zg),
+html body .partnership-btn:not(#zg),
+html body .zc-bt:not(#zg),
+html body .rv-bt:not(#zg),
+html body .zd-bt .zd-p:not(#zg),
+html body .btn.p:not(#zg),
+html body .pf-dbtn[data-act=demo]:not(#zg),
+html body .zc-go:not(#zg),
+html body .shop-tab.on:not(#zg),
+html body .tab.on:not(#zg),
+html body .discord-btn:not(#zg),
+html body .zc-fab:not(.zc-drag):not(#zg),
+html body .zs-fab:not(#zg),
+html body .social-btn:not(#zg),
+html body .server-clone-cta:not(#zg),
+html body .zx-b:not(#zg),
+html body .btn.dng:not(#zg),
+html body .shop-tab:not(#zg),
+html body .hero-cats a:not(#zg),
+html body .zc-bt.ghost:not(#zg),
+html body .pf-dbtn:not(#zg),
+html body .zxpv-x:not(#zg),
+html body .rv-x:not(#zg),
+html body .zc-x:not(#zg),
+html body .theme-toggle:not(#zg),
+html body .zx-burger:not(#zg),
+html body .zx-top:not(#zg),
+html body .btn:not(#zg),
+html body .tab:not(#zg),
+html body .zc-ib:not(#zg),
+html body .zc-chip:not(#zg),
+html body .zc-mc:not(#zg),
+html body .zc-q button:not(#zg),
+html body label.btn:not(#zg),
+html body .zc-nb:not(#zg),
+html body .zx-b.zx-ghost:not(#zg),
+html body .btn.on:not(#zg),
+html body .zc-mc.on:not(#zg),
+html body .rv-open:not(#zg),
+html body .btn.no:not(#zg),
+html body .zc-pl:not(#zg),
+html body .zc-sp:not(#zg),
+html body .zc-trb:not(#zg){
+  transform:perspective(640px) translate3d(0,var(--ty),0) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--sc))!important;
+  transition:transform .55s cubic-bezier(.22,1.45,.36,1),box-shadow .35s ease,background-position .9s cubic-bezier(.2,.7,.2,1),
+             color .2s,opacity .3s,filter .2s,--zg-spa .35s!important;
+}
+
+/* ---------- Variações de cor ---------- */
+html body .btn-primary:not(#zg),
+html body .btn-secondary:not(#zg),
+html body .plan-cta:not(#zg),
+html body .contact-link:not(#zg),
+html body .custom-site-cta:not(#zg),
+html body .partnership-btn:not(#zg),
+html body .zc-bt:not(#zg),
+html body .rv-bt:not(#zg),
+html body .zd-bt .zd-p:not(#zg),
+html body .btn.p:not(#zg),
+html body .pf-dbtn[data-act=demo]:not(#zg),
+html body .zc-go:not(#zg),
+html body .shop-tab.on:not(#zg),
+html body .tab.on:not(#zg),
+html body .discord-btn:not(#zg),
+html body .zc-fab:not(#zg),
+html body .zs-fab:not(#zg),
+html body .social-btn:not(#zg),
+html body .server-clone-cta:not(#zg),
+html body .zx-b:not(#zg),
+html body .btn.dng:not(#zg){
+  --zg-fill:color-mix(in srgb,var(--zg-hue) 74%,transparent);--zg-ink:#fff;
+  --zg-edge:color-mix(in srgb,var(--zg-hue) 52%,#000);
+  --zg-glow:color-mix(in srgb,var(--zg-hue) 62%,transparent);--zg-ts:0 1px 1px rgba(0,0,0,.28);
+  --zgc-rim:rgba(255,255,255,.30);--zgc-hi:rgba(255,255,255,.7);
+}
+html body .server-clone-cta:not(#zg){--zg-hue:#5865f2}
+html body .zx-b:not(#zg){--zg-hue:#2dd4bf;--zg-ink:#04201c;--zg-ts:none}
+html body .btn.dng:not(#zg){--zg-hue:#e5484d}
+html body .zc-bt.ghost:not(#zg),
+html body .zx-b.zx-ghost:not(#zg){
+  --zg-fill:var(--zgc-fill);--zg-ink:var(--zgc-ink);--zg-edge:var(--zgc-edge);--zg-glow:rgba(0,0,0,0);--zg-ts:none;
+  --zgc-rim:rgba(255,255,255,.20);--zgc-hi:rgba(255,255,255,.55);
+}
+html body .zx-b.zx-ghost:not(#zg){--zg-ink:#5eead4}
+html body .btn.on:not(#zg),
+html body .zc-mc.on:not(#zg),
+html body .rv-open:not(#zg){--zg-fill:color-mix(in srgb,var(--zg-hue) 24%,var(--zgc-fill));--zg-ink:color-mix(in srgb,var(--zg-hue) 55%,#fff);--zg-glow:color-mix(in srgb,var(--zg-hue) 40%,transparent)}
+html body .btn.no:not(#zg){--zg-hue:#e5484d;--zg-fill:color-mix(in srgb,#e5484d 16%,var(--zgc-fill));--zg-ink:#ff7378}
+
+/* ---------- Formas ---------- */
+html body .btn-primary:not(#zg),
+html body .btn-secondary:not(#zg),
+html body .plan-cta:not(#zg),
+html body .contact-link:not(#zg),
+html body .custom-site-cta:not(#zg),
+html body .partnership-btn:not(#zg),
+html body .server-clone-cta:not(#zg),
+html body .theme-toggle:not(#zg),
+html body .zx-burger:not(#zg),
+html body .zc-bt:not(#zg),
+html body .rv-bt:not(#zg),
+html body .zc-nb:not(#zg),
+html body .rv-open:not(#zg){border-radius:16px!important}
+html body .shop-tab:not(#zg),
+html body .hero-cats a:not(#zg),
+html body .discord-btn:not(#zg){border-radius:999px!important}
+
+/* ---------- Mini controles do chat: mantêm a cor, ganham brilho e toque ---------- */
+html body .zc-pl:not(#zg),
+html body .zc-sp:not(#zg),
+html body .zc-trb:not(#zg){
+  --rx:0deg;--ry:0deg;--ty:0px;--sc:1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.18),0 3px 10px rgba(0,0,0,.28)!important;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---------- Estados: passar o mouse, tocar, foco ---------- */
+@media (hover:hover){
+html body .btn-primary:not(#zg):hover:not(:disabled),
+html body .btn-secondary:not(#zg):hover:not(:disabled),
+html body .plan-cta:not(#zg):hover:not(:disabled),
+html body .contact-link:not(#zg):hover:not(:disabled),
+html body .custom-site-cta:not(#zg):hover:not(:disabled),
+html body .partnership-btn:not(#zg):hover:not(:disabled),
+html body .zc-bt:not(#zg):hover:not(:disabled),
+html body .rv-bt:not(#zg):hover:not(:disabled),
+html body .zd-bt .zd-p:not(#zg):hover:not(:disabled),
+html body .btn.p:not(#zg):hover:not(:disabled),
+html body .pf-dbtn[data-act=demo]:not(#zg):hover:not(:disabled),
+html body .zc-go:not(#zg):hover:not(:disabled),
+html body .shop-tab.on:not(#zg):hover:not(:disabled),
+html body .tab.on:not(#zg):hover:not(:disabled),
+html body .discord-btn:not(#zg):hover:not(:disabled),
+html body .zc-fab:not(#zg):hover:not(:disabled),
+html body .zs-fab:not(#zg):hover:not(:disabled),
+html body .social-btn:not(#zg):hover:not(:disabled),
+html body .server-clone-cta:not(#zg):hover:not(:disabled),
+html body .zx-b:not(#zg):hover:not(:disabled),
+html body .btn.dng:not(#zg):hover:not(:disabled),
+html body .shop-tab:not(#zg):hover:not(:disabled),
+html body .hero-cats a:not(#zg):hover:not(:disabled),
+html body .zc-bt.ghost:not(#zg):hover:not(:disabled),
+html body .pf-dbtn:not(#zg):hover:not(:disabled),
+html body .zxpv-x:not(#zg):hover:not(:disabled),
+html body .rv-x:not(#zg):hover:not(:disabled),
+html body .zc-x:not(#zg):hover:not(:disabled),
+html body .theme-toggle:not(#zg):hover:not(:disabled),
+html body .zx-burger:not(#zg):hover:not(:disabled),
+html body .zx-top:not(#zg):hover:not(:disabled),
+html body .btn:not(#zg):hover:not(:disabled),
+html body .tab:not(#zg):hover:not(:disabled),
+html body .zc-ib:not(#zg):hover:not(:disabled),
+html body .zc-chip:not(#zg):hover:not(:disabled),
+html body .zc-mc:not(#zg):hover:not(:disabled),
+html body .zc-q button:not(#zg):hover:not(:disabled),
+html body label.btn:not(#zg):hover:not(:disabled),
+html body .zc-nb:not(#zg):hover:not(:disabled),
+html body .zx-b.zx-ghost:not(#zg):hover:not(:disabled),
+html body .btn.on:not(#zg):hover:not(:disabled),
+html body .zc-mc.on:not(#zg):hover:not(:disabled),
+html body .rv-open:not(#zg):hover:not(:disabled),
+html body .btn.no:not(#zg):hover:not(:disabled){
+  --ty:-2px;--zg-th:4px;--zg-spa:.42;background-position:0 0,-60% 0,0 0,0 0;
+}
+html body .zc-pl:not(#zg):hover:not(:disabled),
+html body .zc-sp:not(#zg):hover:not(:disabled),
+html body .zc-trb:not(#zg):hover:not(:disabled){--ty:-1px}
+}
+html body .btn-primary:not(#zg):active:not(:disabled),
+html body .btn-secondary:not(#zg):active:not(:disabled),
+html body .plan-cta:not(#zg):active:not(:disabled),
+html body .contact-link:not(#zg):active:not(:disabled),
+html body .custom-site-cta:not(#zg):active:not(:disabled),
+html body .partnership-btn:not(#zg):active:not(:disabled),
+html body .zc-bt:not(#zg):active:not(:disabled),
+html body .rv-bt:not(#zg):active:not(:disabled),
+html body .zd-bt .zd-p:not(#zg):active:not(:disabled),
+html body .btn.p:not(#zg):active:not(:disabled),
+html body .pf-dbtn[data-act=demo]:not(#zg):active:not(:disabled),
+html body .zc-go:not(#zg):active:not(:disabled),
+html body .shop-tab.on:not(#zg):active:not(:disabled),
+html body .tab.on:not(#zg):active:not(:disabled),
+html body .discord-btn:not(#zg):active:not(:disabled),
+html body .zc-fab:not(#zg):active:not(:disabled),
+html body .zs-fab:not(#zg):active:not(:disabled),
+html body .social-btn:not(#zg):active:not(:disabled),
+html body .server-clone-cta:not(#zg):active:not(:disabled),
+html body .zx-b:not(#zg):active:not(:disabled),
+html body .btn.dng:not(#zg):active:not(:disabled),
+html body .shop-tab:not(#zg):active:not(:disabled),
+html body .hero-cats a:not(#zg):active:not(:disabled),
+html body .zc-bt.ghost:not(#zg):active:not(:disabled),
+html body .pf-dbtn:not(#zg):active:not(:disabled),
+html body .zxpv-x:not(#zg):active:not(:disabled),
+html body .rv-x:not(#zg):active:not(:disabled),
+html body .zc-x:not(#zg):active:not(:disabled),
+html body .theme-toggle:not(#zg):active:not(:disabled),
+html body .zx-burger:not(#zg):active:not(:disabled),
+html body .zx-top:not(#zg):active:not(:disabled),
+html body .btn:not(#zg):active:not(:disabled),
+html body .tab:not(#zg):active:not(:disabled),
+html body .zc-ib:not(#zg):active:not(:disabled),
+html body .zc-chip:not(#zg):active:not(:disabled),
+html body .zc-mc:not(#zg):active:not(:disabled),
+html body .zc-q button:not(#zg):active:not(:disabled),
+html body label.btn:not(#zg):active:not(:disabled),
+html body .zc-nb:not(#zg):active:not(:disabled),
+html body .zx-b.zx-ghost:not(#zg):active:not(:disabled),
+html body .btn.on:not(#zg):active:not(:disabled),
+html body .zc-mc.on:not(#zg):active:not(:disabled),
+html body .rv-open:not(#zg):active:not(:disabled),
+html body .btn.no:not(#zg):active:not(:disabled){
+  --ty:2px;--sc:.962;--zg-th:0px;--zg-spa:.65;
+  transition:transform .14s ease-out,box-shadow .14s ease-out,background-position .9s,color .2s,opacity .3s,--zg-spa .1s!important;
+}
+html body .zc-pl:not(#zg):active:not(:disabled),
+html body .zc-sp:not(#zg):active:not(:disabled),
+html body .zc-trb:not(#zg):active:not(:disabled){--sc:.92}
+html body .btn-primary:not(#zg):focus-visible,
+html body .btn-secondary:not(#zg):focus-visible,
+html body .plan-cta:not(#zg):focus-visible,
+html body .contact-link:not(#zg):focus-visible,
+html body .custom-site-cta:not(#zg):focus-visible,
+html body .partnership-btn:not(#zg):focus-visible,
+html body .zc-bt:not(#zg):focus-visible,
+html body .rv-bt:not(#zg):focus-visible,
+html body .zd-bt .zd-p:not(#zg):focus-visible,
+html body .btn.p:not(#zg):focus-visible,
+html body .pf-dbtn[data-act=demo]:not(#zg):focus-visible,
+html body .zc-go:not(#zg):focus-visible,
+html body .shop-tab.on:not(#zg):focus-visible,
+html body .tab.on:not(#zg):focus-visible,
+html body .discord-btn:not(#zg):focus-visible,
+html body .zc-fab:not(#zg):focus-visible,
+html body .zs-fab:not(#zg):focus-visible,
+html body .social-btn:not(#zg):focus-visible,
+html body .server-clone-cta:not(#zg):focus-visible,
+html body .zx-b:not(#zg):focus-visible,
+html body .btn.dng:not(#zg):focus-visible,
+html body .shop-tab:not(#zg):focus-visible,
+html body .hero-cats a:not(#zg):focus-visible,
+html body .zc-bt.ghost:not(#zg):focus-visible,
+html body .pf-dbtn:not(#zg):focus-visible,
+html body .zxpv-x:not(#zg):focus-visible,
+html body .rv-x:not(#zg):focus-visible,
+html body .zc-x:not(#zg):focus-visible,
+html body .theme-toggle:not(#zg):focus-visible,
+html body .zx-burger:not(#zg):focus-visible,
+html body .zx-top:not(#zg):focus-visible,
+html body .btn:not(#zg):focus-visible,
+html body .tab:not(#zg):focus-visible,
+html body .zc-ib:not(#zg):focus-visible,
+html body .zc-chip:not(#zg):focus-visible,
+html body .zc-mc:not(#zg):focus-visible,
+html body .zc-q button:not(#zg):focus-visible,
+html body label.btn:not(#zg):focus-visible,
+html body .zc-nb:not(#zg):focus-visible,
+html body .zx-b.zx-ghost:not(#zg):focus-visible,
+html body .btn.on:not(#zg):focus-visible,
+html body .zc-mc.on:not(#zg):focus-visible,
+html body .rv-open:not(#zg):focus-visible,
+html body .btn.no:not(#zg):focus-visible,
+html body .zc-pl:not(#zg):focus-visible,
+html body .zc-sp:not(#zg):focus-visible,
+html body .zc-trb:not(#zg):focus-visible{
+  outline:none!important;
+  --zg-ring:0 0 0 3px color-mix(in srgb,var(--zg-hue,#0066ff) 60%,transparent);
+}
+html body .btn-primary:not(#zg):disabled,
+html body .btn-secondary:not(#zg):disabled,
+html body .plan-cta:not(#zg):disabled,
+html body .contact-link:not(#zg):disabled,
+html body .custom-site-cta:not(#zg):disabled,
+html body .partnership-btn:not(#zg):disabled,
+html body .zc-bt:not(#zg):disabled,
+html body .rv-bt:not(#zg):disabled,
+html body .zd-bt .zd-p:not(#zg):disabled,
+html body .btn.p:not(#zg):disabled,
+html body .pf-dbtn[data-act=demo]:not(#zg):disabled,
+html body .zc-go:not(#zg):disabled,
+html body .shop-tab.on:not(#zg):disabled,
+html body .tab.on:not(#zg):disabled,
+html body .discord-btn:not(#zg):disabled,
+html body .zc-fab:not(#zg):disabled,
+html body .zs-fab:not(#zg):disabled,
+html body .social-btn:not(#zg):disabled,
+html body .server-clone-cta:not(#zg):disabled,
+html body .zx-b:not(#zg):disabled,
+html body .btn.dng:not(#zg):disabled,
+html body .shop-tab:not(#zg):disabled,
+html body .hero-cats a:not(#zg):disabled,
+html body .zc-bt.ghost:not(#zg):disabled,
+html body .pf-dbtn:not(#zg):disabled,
+html body .zxpv-x:not(#zg):disabled,
+html body .rv-x:not(#zg):disabled,
+html body .zc-x:not(#zg):disabled,
+html body .theme-toggle:not(#zg):disabled,
+html body .zx-burger:not(#zg):disabled,
+html body .zx-top:not(#zg):disabled,
+html body .btn:not(#zg):disabled,
+html body .tab:not(#zg):disabled,
+html body .zc-ib:not(#zg):disabled,
+html body .zc-chip:not(#zg):disabled,
+html body .zc-mc:not(#zg):disabled,
+html body .zc-q button:not(#zg):disabled,
+html body label.btn:not(#zg):disabled,
+html body .zc-nb:not(#zg):disabled,
+html body .zx-b.zx-ghost:not(#zg):disabled,
+html body .btn.on:not(#zg):disabled,
+html body .zc-mc.on:not(#zg):disabled,
+html body .rv-open:not(#zg):disabled,
+html body .btn.no:not(#zg):disabled{--zg-spa:0}
+
+/* brilho que passa sozinho nos botões principais */
+@keyframes zg-idle{0%,64%{background-position:0 0,150% 0,0 0,0 0}100%{background-position:0 0,-60% 0,0 0,0 0}}
+html body .btn-primary:not(#zg):not(:disabled),
+html body .btn-secondary:not(#zg):not(:disabled),
+html body .plan-cta:not(#zg):not(:disabled),
+html body .custom-site-cta:not(#zg):not(:disabled),
+html body .partnership-btn:not(#zg):not(:disabled),
+html body .server-clone-cta:not(#zg):not(:disabled),
+html body .zc-bt:not(.ghost):not(#zg):not(:disabled),
+html body .rv-bt:not(#zg):not(:disabled){animation:zg-idle 7s cubic-bezier(.45,0,.2,1) infinite}
+
+/* ---------- Barra de cima (vidro) e cápsula das categorias ---------- */
+html body .navbar:not(#zg){
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 60%),rgba(16,18,24,.72)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.9);backdrop-filter:blur(24px) saturate(1.9);
+  border-bottom:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 32px -12px rgba(0,0,0,.6)!important;
+}
+html body .nav-center:not(#zg){
+  position:relative;flex:0 1 auto!important;gap:2px!important;padding:5px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),rgba(255,255,255,.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -8px 14px -10px rgba(255,255,255,.12),0 10px 24px -10px rgba(0,0,0,.55);
+}
+html body .nav-center a:not(#zg){
+  position:relative;z-index:1;padding:.55rem 1.05rem!important;border-radius:999px;color:rgba(255,255,255,.78)!important;
+  font-weight:600;letter-spacing:.005em;-webkit-tap-highlight-color:transparent;
+  background-image:radial-gradient(90px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,var(--zg-spa)),transparent 70%);
+  transition:color .25s,transform .3s cubic-bezier(.22,1.45,.36,1),--zg-spa .3s;
+}
+html body .nav-center a:not(#zg)::after{display:none!important}
+@media (hover:hover){html body .nav-center a:hover:not(#zg){color:#fff!important;--zg-spa:.28;transform:translateY(-1px)}}
+html body .nav-center a:active:not(#zg){transform:scale(.94);--zg-spa:.4}
+html body .nav-center a.on:not(#zg){color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+/* a "lente" de vidro que desliza até a categoria ativa */
+.zg-lens{
+  position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:var(--lw,0);transform:translateX(var(--lx,0));opacity:0;pointer-events:none;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 50%,rgba(255,255,255,.16)),
+             color-mix(in srgb,var(--accent-color,#0066ff) 46%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.28),inset 0 -6px 10px -6px rgba(255,255,255,.35),
+             0 3px 0 color-mix(in srgb,var(--accent-color,#0066ff) 50%,#000),0 10px 22px -6px color-mix(in srgb,var(--accent-color,#0066ff) 70%,transparent);
+  transition:transform .6s cubic-bezier(.3,1.35,.4,1),width .6s cubic-bezier(.3,1.35,.4,1),opacity .3s;
+}
+.zg-lens.zg-first{transition:none}
+
+/* ---------- Menu do celular: folha de vidro ---------- */
+html body .zx-mm:not(#zg){
+  left:10px!important;right:10px!important;margin-top:8px;padding:8px!important;border:0!important;border-radius:26px;transform-origin:88% 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%),rgba(18,20,27,.58)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.14),0 28px 60px -12px rgba(0,0,0,.65)!important;
+}
+html body .zx-mm.on:not(#zg){animation:zg-pop .42s cubic-bezier(.2,1.25,.3,1) both}
+@keyframes zg-pop{from{opacity:0;transform:translateY(-12px) scale(.9);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+html body .zx-mm a:not(#zg){
+  position:relative;margin:2px 0;padding:.95rem 1.1rem!important;border:0!important;border-radius:18px;font-weight:600;color:rgba(255,255,255,.88)!important;
+  background-image:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,var(--zg-spa)),transparent 70%);
+  transition:background-color .25s,transform .3s cubic-bezier(.22,1.45,.36,1),--zg-spa .25s;-webkit-tap-highlight-color:transparent;
+}
+html body .zx-mm a:active:not(#zg){transform:scale(.97);--zg-spa:.5;background-color:rgba(255,255,255,.10)}
+html body .zx-mm a.on:not(#zg){
+  color:#fff!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.06) 55%,rgba(255,255,255,.12)),color-mix(in srgb,var(--accent-color,#0066ff) 46%,transparent)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.24),0 2px 0 color-mix(in srgb,var(--accent-color,#0066ff) 50%,#000),0 10px 20px -8px color-mix(in srgb,var(--accent-color,#0066ff) 65%,transparent);
+}
+html body .zx-mm.on a:not(#zg){animation:zg-rise .5s cubic-bezier(.2,1.2,.3,1) both}
+html body .zx-mm.on a:nth-child(2):not(#zg){animation-delay:.04s}
+html body .zx-mm.on a:nth-child(3):not(#zg){animation-delay:.08s}
+html body .zx-mm.on a:nth-child(4):not(#zg){animation-delay:.12s}
+html body .zx-mm.on a:nth-child(5):not(#zg){animation-delay:.16s}
+html body .zx-mm.on a:nth-child(6):not(#zg){animation-delay:.20s}
+html body .zx-mm.on a:nth-child(7):not(#zg){animation-delay:.24s}
+@keyframes zg-rise{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+
+/* botões dentro de vidro não repetem o desfoque (evita custo e artefatos) */
+.navbar .theme-toggle,.navbar .zx-burger,.zx-mm a{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* seletor de arquivo do painel */
+html body input[type=file]::file-selector-button{
+  border:0;border-radius:12px;padding:.55rem .95rem;margin-right:.7rem;cursor:pointer;font:inherit;font-size:.85rem;font-weight:600;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 55%,rgba(255,255,255,.12)),rgba(255,255,255,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.2),0 2px 0 rgba(0,0,0,.35);
+}
+
+/* sem backdrop-filter: vidro um pouco mais opaco para manter a leitura */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--zgc-fill:rgba(60,66,82,.78)}
+  html body .navbar:not(#zg){background:rgba(16,18,24,.94)!important}
+  html body .zx-mm:not(#zg){background:rgba(18,20,27,.97)!important}
+}
+
+/* ---------- Movimento reduzido: vidro parado, sem inclinação nem brilho animado ---------- */
+@media (prefers-reduced-motion:reduce){
+  html body *:not(#zg){animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .zg-lens{transition-duration:.01ms!important}
+}
