@@ -1,4 +1,4 @@
-/* ZOX CODE — Conta do cliente: e-mail/senha, Google, Apple, passkey (Face ID) e recuperação por código */
+/* ZOX CODE — Conta do cliente: e-mail/senha, Google, passkey (Face ID) e recuperação por código */
 (function () {
 'use strict';
 var URL_ = 'https://kgsjuosvkgkpbiioovyt.supabase.co';
@@ -37,8 +37,7 @@ var CODE = inp('c', 'text', 'Código recebido no e-mail', 'one-time-code', 'inpu
 var NEW = inp('s', 'password', 'Nova senha (mín. 8)', 'new-password', 'minlength="8"') + inp('s2', 'password', 'Repita a senha', 'new-password', 'minlength="8"');
 function main(t) { return '<button class="b p" type="submit">' + t + '</button>'; }
 function link(go, t) { return '<button type="button" class="l" data-go="' + go + '">' + t + '</button>'; }
-var SOCIAL = '<button type="button" class="b" data-o="google">Continuar com Google</button>'
-  + '<button type="button" class="b" data-o="apple">Continuar com Apple</button>';
+var SOCIAL = '<button type="button" class="b" data-o="google">Continuar com Google</button>';
 
 var V = {
   login: ['Entrar', '', MAIL + inp('s', 'password', 'Senha', 'current-password') + main('Entrar') + SOCIAL
@@ -105,7 +104,7 @@ dlg.addEventListener('click', function (ev) {
   if (t.dataset.o) {
     var p = t.dataset.o;
     return run(cfg.then(function (c) {
-      if (c.external && !c.external[p]) return msg('Login com ' + (p === 'google' ? 'Google' : 'Apple') + ' ainda não está disponível.');
+      if (c.external && !c.external[p]) return msg('Login com ' + 'Google' + ' ainda não está disponível.');
       return sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname } })
         .then(function (r) { if (r.error) throw r.error; });
     }));
