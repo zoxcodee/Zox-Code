@@ -13,19 +13,22 @@ var cfg = fetch(URL_ + '/auth/v1/settings', { headers: { apikey: KEY } })
 function rec(v) { try { if (v === undefined) return sessionStorage.getItem('zox_rec'); v ? sessionStorage.setItem('zox_rec', '1') : sessionStorage.removeItem('zox_rec'); } catch (e) {} }
 
 var css = document.createElement('style');
-css.textContent = '#zc{box-sizing:border-box;border:1px solid rgba(128,128,128,.25);border-radius:18px;padding:26px;width:min(390px,calc(100vw - 28px));background:var(--bg-primary,#fff);color:var(--text-primary,#111);font:inherit}'
-+ '#zc::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}#zc h2{margin:0 0 6px;font-size:1.35rem}#zc p{margin:0 0 12px;font-size:.88rem;opacity:.75}'
+css.textContent = '#zc{box-sizing:border-box;position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 28px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center;border:1px solid rgba(128,128,128,.25);border-radius:24px;padding:32px 30px 26px;width:min(400px,calc(100vw - 28px));background:var(--bg-primary,#fff);color:var(--text-primary,#111);font:inherit}'
++ '#zc::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}#zc h2{margin:0 0 6px;font-size:1.5rem}#zc .av{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(145deg,#3b8bff,#0052cc);color:#fff}#zc p:empty{display:none}#zc form{margin-top:18px}#zc p{margin:0 0 12px;font-size:.88rem;opacity:.75}'
 + '#zc input{box-sizing:border-box;width:100%;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-size:16px}'
 + '#zc button{font:inherit;cursor:pointer}#zc .b{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-weight:600}'
 + '#zc .p{background:#0066ff;border-color:#0066ff;color:#fff}#zc .l{border:0;background:none;color:#3b8bff;padding:10px 0 0;font-size:.88rem;display:block;margin:auto}'
 + '#zc .x{position:absolute;top:10px;right:14px;border:0;background:none;color:inherit;font-size:1.2rem}#zc .m{min-height:1.2em;margin:10px 0 0;text-align:center;color:#ef4444;opacity:1}#zc .m.ok{color:#16a34a}'
-+ '#zc-btn{padding:8px 14px;border-radius:10px;border:1px solid #0066ff;background:transparent;color:inherit;font-weight:600;cursor:pointer;white-space:nowrap}';
++ '#zc-btn{order:99;display:inline-grid;place-items:center;flex:none;cursor:pointer}#zc-btn.on{color:#3b8bff}';
 document.head.appendChild(css);
 
+var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>';
 var dlg = document.createElement('dialog'); dlg.id = 'zc'; document.body.appendChild(dlg);
-var btn = document.createElement('button'); btn.id = 'zc-btn'; btn.type = 'button'; btn.textContent = 'Entrar';
+var btn = document.createElement('button'); btn.id = 'zc-btn'; btn.type = 'button'; btn.className = 'theme-toggle'; btn.innerHTML = ICON;
+function label(t) { btn.title = t; btn.setAttribute('aria-label', t); }
+label('Entrar');
 var nav = document.querySelector('.nav-right');
-if (nav) nav.insertBefore(btn, nav.firstChild); else document.body.appendChild(btn);
+if (nav) nav.appendChild(btn); else document.body.appendChild(btn);
 btn.onclick = function () { open(rec() ? 'nova' : user ? 'conta' : 'login'); };
 
 function inp(id, type, ph, ac, extra) { return '<input id="' + id + '" type="' + type + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="' + ac + '" ' + (extra || '') + ' required>'; }
@@ -52,7 +55,7 @@ var view = 'login';
 
 function open(v) {
   view = v;
-  dlg.innerHTML = '<button type="button" class="x" aria-label="Fechar">✕</button><h2>' + V[v][0] + '</h2><p></p><form>' + V[v][2] + '</form><p class="m" role="alert"></p>';
+  dlg.innerHTML = '<button type="button" class="x" aria-label="Fechar">✕</button><div class="av">' + ICON + '</div><h2>' + V[v][0] + '</h2><p></p><form>' + V[v][2] + '</form><p class="m" role="alert"></p>';
   dlg.querySelector('p').textContent = v === 'conta' && user ? user.email : V[v][1];
   var e = dlg.querySelector('#e'); if (e) e.value = email;
   if (!dlg.open) dlg.showModal();
@@ -142,7 +145,7 @@ dlg.addEventListener('submit', function (ev) {
 
 sb.auth.onAuthStateChange(function (ev, session) {
   user = session ? session.user : null;
-  btn.textContent = user ? 'Minha conta' : 'Entrar';
+  label(user ? 'Minha conta' : 'Entrar'); btn.classList.toggle('on', !!user);
 });
 var q = new URLSearchParams(location.search);
 if (q.get('error_description')) { open('login'); msg('O login não foi concluído. Tente novamente.'); }
