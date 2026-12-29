@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="zg-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05070f">
+<title>Meu perfil — Zox Code</title>
+<style>
+:root{--bg-primary:#0e1322;--text-primary:#fff;--bd:#283049;--t2:#9aa5c0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100dvh;background:radial-gradient(circle at 50% 0,#0c1a3d,#05070f 60%) fixed #05070f;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5}
+body>#zc-btn{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:auto;padding:1.2rem}
+header a{color:#3b8bff;text-decoration:none;font-weight:700}
+header .marca{display:flex;align-items:center;gap:.6rem;font-size:1.15rem}
+header img{width:38px;height:38px;object-fit:contain}
+main{max-width:960px;margin:auto;padding:0 1.2rem 3rem}
+[hidden]{display:none!important}
+.grade{display:grid;grid-template-columns:290px 1fr;gap:1.2rem;align-items:start}
+.card{background:#0e1322;border:1px solid var(--bd);border-radius:18px;padding:1.4rem}
+.id{text-align:center;position:sticky;top:1rem}
+.foto{width:120px;height:120px;border-radius:50%;margin:0 auto 1rem;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#3b8bff,#0052cc);font-size:3rem;font-weight:700}
+.foto img{width:100%;height:100%;object-fit:cover}
+h1{font-size:1.4rem;overflow-wrap:anywhere}
+h2{font-size:1.05rem;margin-bottom:.2rem}
+small,.id p{color:var(--t2);overflow-wrap:anywhere}
+.col{display:grid;gap:1.2rem}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 0;border-top:1px solid var(--bd)}
+h2+.linha{margin-top:.8rem}
+button,input{font:inherit;border-radius:10px;border:1px solid var(--bd);background:#171d30;color:#fff;padding:.65rem 1rem}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:#3b8bff}
+button.p{background:#0066ff;border-color:#0066ff}
+button.no{color:#ff6b70;border-color:#e5484d66}
+input{width:100%;font-size:16px;margin:.4rem 0 .8rem}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+.fotos{display:flex;justify-content:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+#aviso{min-height:1.5rem;margin-bottom:.6rem;text-align:center;color:#4ade80}
+#aviso.erro{color:#ff6b70}
+#fora{max-width:420px;margin:12vh auto;text-align:center}
+#fora button{margin-top:1.2rem}
+@media(max-width:700px){.grade{grid-template-columns:1fr}.id{position:static}}
+</style>
+</head>
+<body>
+<header><a class="marca" href="index.html"><img src="zox-logo.png" alt="">Zox Code</a><a href="index.html">Voltar ao site</a></header>
+<main>
+<p id="aviso" role="status"></p>
+<section id="fora" class="card" hidden><h1>Entre na sua conta</h1><p>Faça login para ver seu perfil.</p><button class="p" id="entrar">Entrar</button></section>
+<div id="dentro" class="grade" hidden>
+  <aside class="card id">
+    <div class="foto" id="foto"></div>
+    <h1 id="nome"></h1><p id="email"></p><small id="desde"></small>
+    <div class="fotos"><button id="trocar">Alterar foto</button><button id="tirar">Remover</button></div>
+    <input type="file" id="arq" accept="image/png,image/jpeg,image/webp" hidden>
+  </aside>
+  <div class="col">
+    <section class="card"><h2>Dados pessoais</h2>
+      <form id="fn"><label for="apelido"><small>Nome de usuário</small></label><input id="apelido" minlength="2" maxlength="30" required><button class="p">Salvar nome</button></form>
+    </section>
+    <section class="card"><h2>Segurança</h2>
+      <div class="linha"><div><b>Senha</b><br><small>Troque a senha da sua conta</small></div><button id="senha">Alterar senha</button></div>
+      <div class="linha"><div><b>Face ID / Passkey</b><br><small>Entre sem digitar a senha</small></div><button id="pk">Ativar neste aparelho</button></div>
+    </section>
+    <section class="card"><h2>Conta</h2>
+      <div class="linha"><div><b>Sair</b><br><small>Encerra a sessão neste aparelho</small></div><button id="sair">Sair</button></div>
+      <div class="linha"><div><b>Apagar conta</b><br><small>Ação permanente, pede sua senha</small></div><button class="no" id="apagar">Apagar conta</button></div>
+    </section>
+  </div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},user=null;
+function aviso(t,erro){$('aviso').textContent=t;$('aviso').className=erro?'erro':''}
+function sb(){return window.zoxConta}
+function mostrar(){
+  sb().auth.getSession().then(function(r){
+    user=r.data.session&&r.data.session.user;
+    $('fora').hidden=!!user;$('dentro').hidden=!user;
+    if(!user)return;
+    var m=user.user_metadata||{},n=String(m.apelido||m.full_name||user.email.split('@')[0]).slice(0,30),u=m.foto===undefined?m.avatar_url:m.foto;
+    $('nome').textContent=n;$('email').textContent=user.email;
+    if(document.activeElement!==$('apelido'))$('apelido').value=n;
+    $('desde').textContent='Cliente desde '+new Date(user.created_at).toLocaleDateString('pt-BR');
+    $('foto').textContent=n.charAt(0).toUpperCase();
+    if(/^https:\/\//.test(u||'')){var i=new Image();i.alt='Foto de perfil';i.referrerPolicy='no-referrer';i.onload=function(){$('foto').textContent='';$('foto').appendChild(i)};i.src=u}
+  });
+}
+function fazer(p,ok){
+  aviso('Aguarde...');
+  p.then(function(r){if(r&&r.error)throw r.error;aviso(ok);mostrar()})
+   .catch(function(e){aviso('Não foi possível concluir ('+(e.code||e.name||'erro')+').',true)});
+}
+window.zoxPerfil=function(t){aviso(t);mostrar()};
+window.addEventListener('zox-conta',function(){setTimeout(mostrar)});
+addEventListener('DOMContentLoaded',function(){
+  if(!sb())return aviso('Não foi possível carregar o login. Recarregue a página.',true);
+  mostrar();
+  $('entrar').onclick=function(){window.zoxEntrar()};
+  $('senha').onclick=function(){window.zoxAbrir('nova')};
+  $('apagar').onclick=function(){window.zoxAbrir('apagar')};
+  $('sair').onclick=function(){fazer(sb().auth.signOut({scope:'local'}),'Você saiu.')};
+  $('pk').onclick=function(){
+    if(!window.PublicKeyCredential)return aviso('Abra o site no Safari ou no Chrome para usar o Face ID.',true);
+    fazer(sb().auth.registerPasskey(),'Face ID / Passkey ativado!')};
+  $('fn').onsubmit=function(e){e.preventDefault();var n=$('apelido').value.trim();
+    if(n.length<2)return aviso('Escolha um nome com 2 letras ou mais.',true);
+    fazer(sb().auth.updateUser({data:{apelido:n}}),'Nome salvo!')};
+  $('trocar').onclick=function(){$('arq').click()};
+  $('tirar').onclick=function(){fazer(sb().storage.from('avatars').remove([user.id+'/foto.jpg']).then(function(r){
+    if(r.error)throw r.error;return sb().auth.updateUser({data:{foto:''}})}),'Foto removida.')};
+  $('arq').onchange=function(){
+    var f=this.files[0],path=user.id+'/foto.jpg';this.value='';
+    if(!f)return;if(f.size>8388608)return aviso('A imagem passa de 8 MB.',true);
+    fazer(createImageBitmap(f).then(function(im){
+      var c=document.createElement('canvas'),l=Math.min(im.width,im.height);c.width=c.height=256;
+      c.getContext('2d').drawImage(im,(im.width-l)/2,(im.height-l)/2,l,l,0,0,256,256);
+      return new Promise(function(ok){c.toBlob(ok,'image/jpeg',.85)})
+    }).then(function(b){return sb().storage.from('avatars').upload(path,b,{upsert:true,contentType:'image/jpeg'})}).then(function(r){
+      if(r.error)throw r.error;
+      return sb().auth.updateUser({data:{foto:sb().storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}})
+    }),'Foto atualizada!')};
+});
+})();
+</script>
+<script src="./conta.js"></script>
+</body>
+</html>

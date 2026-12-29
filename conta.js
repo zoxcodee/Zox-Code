@@ -31,7 +31,10 @@ function label(t) { btn.title = t; btn.setAttribute('aria-label', t); }
 label('Entrar');
 var nav = document.querySelector('.nav-right') || document.querySelector('.top');
 if (nav) nav.appendChild(btn); else if (!framed) { btn.id = 'zc-btn'; document.body.appendChild(btn); }
-btn.onclick = function () { open(rec() ? 'nova' : user ? 'conta' : 'login'); };
+btn.onclick = function () {
+  if (user && !rec() && !framed) { if (!window.zoxPerfil) location.href = 'perfil.html'; return; }
+  open(rec() ? 'nova' : user ? 'conta' : 'login');
+};
 
 function inp(id, type, ph, ac, extra) { return '<input id="' + id + '" type="' + type + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="' + ac + '" ' + (extra || '') + ' required>'; }
 var MAIL = inp('e', 'email', 'Seu e-mail', 'username webauthn');
@@ -56,7 +59,7 @@ var V = {
     + '<button type="button" class="b" data-go="nova">Alterar senha</button><button type="button" class="b" data-reg>Ativar Face ID / Passkey</button>'
     + '<button type="button" class="b" data-out>Sair</button><button type="button" class="b danger" data-go="apagar">Apagar conta</button>'],
   apagar: ['Apagar conta', 'Isso é permanente. Digite sua senha para confirmar.', inp('k', 'password', 'Sua senha', 'current-password')
-    + '<button class="b danger" type="submit">Apagar minha conta</button>' + link('conta', 'Cancelar')]
+    + '<button class="b danger" type="submit">Apagar minha conta</button>' + '<button type="button" class="l" data-cancel>Cancelar</button>']
 };
 var view = 'login';
 function meta() { return (user && user.user_metadata) || {}; }
@@ -131,7 +134,10 @@ function run(p, ok) {
   }).catch(function (e) { msg(pt(e)); })
     .then(function () { all.forEach(function (b) { b.disabled = false; }); });
 }
-function done(t) { open('conta'); msg(t, true); }
+function done(t) {
+  if (window.zoxPerfil) { dlg.close(); window.zoxPerfil(t); return; }
+  open('conta'); msg(t, true);
+}
 
 function resend() {
   if (timer) return msg('Aguarde 1 minuto para reenviar.');
@@ -145,6 +151,7 @@ dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); close(); });
 dlg.addEventListener('click', function (ev) {
   var t = ev.target.closest('button'); if (!t) return;
   if (t.classList.contains('x')) return close();
+  if (t.hasAttribute('data-cancel')) return window.zoxPerfil ? close() : open('conta');
   var go = t.dataset.go;
   if (go === 'reenviar') return resend();
   if (go) { var e = dlg.querySelector('#e'); if (e) email = e.value.trim(); return open(go); }
@@ -214,6 +221,7 @@ var q = new URLSearchParams(location.search);
 if (q.get('error_description')) { open('login'); msg('O login não foi concluído. Tente novamente.'); }
 else if (rec()) sb.auth.getSession().then(function (r) { r.data.session ? open('nova') : rec(false); });
 window.zoxConta = sb;
+window.zoxAbrir = open;
 window.zoxEntrar = function () { open('login'); };
 document.addEventListener('focusin', function (ev) { if (ev.target.id === 'rvN') paintReview(); });
 })();
