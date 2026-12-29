@@ -2160,8 +2160,10 @@ function sendOrder(status) {
     items: ids().map(function (i) { return { id: i, n: CAT[i].n, q: cart[i], p: CAT[i].p, m: CAT[i].m }; }), total: T.t, monthly: T.m };
   if (CFG.supabaseUrl && CFG.supabaseKey) {
     try {
-      return fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/submit_order', { method: 'POST',
-        headers: { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ o: o }) }).catch(function () {});
+      return window.zoxConta.auth.getSession().then(function (r) {
+        return fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/submit_order', { method: 'POST',
+          headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + r.data.session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ o: o }) });
+      }).catch(function () {});
     } catch (e) { return Promise.resolve(); }
   } else {
     try {
@@ -2336,6 +2338,14 @@ function onCardSubmit(ev) {
 function checkout() {
 
   if (!ids().length) return;
+  var c = window.zoxConta;
+  if (!c) return alert('Não foi possível carregar o login. Recarregue a página.');
+  c.auth.getSession().then(function (r) {
+    if (r.data.session) return startCheckout();
+    dr.classList.remove('on'); ov.classList.remove('on'); window.zoxEntrar();
+  });
+}
+function startCheckout() {
   loadPay(); stopPoll(); unmountCard();
   S = { step: 1, method: 'pix', d: S.d || {}, order: null, auto: null, pix: null, paid: false, poll: null, cf: null, paying: false, inst: 1, sent: null, obs: [] };
   dr.classList.remove('on'); md.classList.add('on'); ov.classList.add('on'); lock(); view();

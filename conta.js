@@ -55,7 +55,7 @@ var V = {
     + '<button type="button" class="b" data-pic>Alterar foto</button><button type="button" class="b" data-nopic>Remover foto</button>'
     + '<button type="button" class="b" data-go="nova">Alterar senha</button><button type="button" class="b" data-reg>Ativar Face ID / Passkey</button>'
     + '<button type="button" class="b" data-out>Sair</button><button type="button" class="b danger" data-go="apagar">Apagar conta</button>'],
-  apagar: ['Apagar conta', 'Isso é permanente. Digite APAGAR para confirmar.', inp('k', 'text', 'APAGAR', 'off')
+  apagar: ['Apagar conta', 'Isso é permanente. Digite sua senha para confirmar.', inp('k', 'password', 'Sua senha', 'current-password')
     + '<button class="b danger" type="submit">Apagar minha conta</button>' + link('conta', 'Cancelar')]
 };
 var view = 'login';
@@ -115,7 +115,11 @@ function pt(err) {
   if (c === 'webauthn_credential_exists') return 'Este aparelho já está cadastrado.';
   if (/rate_limit/.test(c)) return 'Muitas tentativas. Aguarde um pouco.';
   if (/abort|cancel|not allowed|timed out/i.test(m + err.name)) return 'Operação cancelada.';
-  return 'Não foi possível concluir. Tente novamente.';
+  if (c === 'senha_errada') return 'Senha incorreta.';
+  if (c === 'sem_senha') return 'Sua conta não tem senha (login pelo Google). Crie uma em "Alterar senha".';
+  if (c === 'admin') return 'A conta de administrador não pode ser apagada.';
+  if (c === 'webauthn_credential_not_found') return 'Entre com a senha e toque em "Ativar Face ID" primeiro.';
+  return 'Não foi possível concluir (' + (c || err.name || 'erro') + '). Tente novamente.';
 }
 function run(p, ok) {
   msg('Aguarde...', true);
@@ -158,7 +162,7 @@ dlg.addEventListener('click', function (ev) {
   if (t.hasAttribute('data-nopic')) return run(sb.storage.from('avatars').remove([user.id + '/foto.jpg']).then(function () {
     return sb.auth.updateUser({ data: { foto: '' } }); }), function () { done('Foto removida.'); });
   if (t.hasAttribute('data-pk') || t.hasAttribute('data-reg')) {
-    if (!window.PublicKeyCredential) return msg('Este navegador não suporta Face ID / Passkey.');
+    if (!window.PublicKeyCredential || /Instagram|FBAN|FBAV|Discord|; wv\)/.test(navigator.userAgent)) return msg('Abra o site no Safari ou no Chrome para usar o Face ID.');
     return t.hasAttribute('data-pk')
       ? run(sb.auth.signInWithPasskey(), function () { done('Você entrou!'); })
       : run(sb.auth.registerPasskey(), function () { msg('Face ID / Passkey ativado!', true); });
@@ -175,10 +179,11 @@ dlg.addEventListener('submit', function (ev) {
   if (dlg.querySelector('#n') && apelido.length < 2) return msg('Escolha um nome de usuário.');
   if (view === 'conta') run(sb.auth.updateUser({ data: { apelido: apelido } }), function () { done('Nome salvo!'); });
   else if (view === 'apagar') {
-    if (val('k').trim().toUpperCase() !== 'APAGAR') return msg('Digite APAGAR para confirmar.');
-    run(sb.storage.from('avatars').remove([user.id + '/foto.jpg']).then(function () { return sb.rpc('delete_my_account'); }).then(function (r) {
+    var uid = user.id;
+    run(sb.rpc('delete_my_account', { senha: val('k') }).then(function (r) {
       if (r.error) throw r.error;
-      return sb.auth.signOut({ scope: 'local' });
+      if (r.data !== 'ok') throw { code: r.data };
+      return sb.storage.from('avatars').remove([uid + '/foto.jpg']).then(function () { return sb.auth.signOut({ scope: 'local' }); });
     }), function () { dlg.close(); });
   }
   else if (view === 'login') run(sb.auth.signInWithPassword({ email: email, password: s }).then(function (r) {
