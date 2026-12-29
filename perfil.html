@@ -65,7 +65,7 @@ input{width:100%;font-size:16px;margin:.4rem 0 .8rem}
     </section>
     <section class="card"><h2>Conta</h2>
       <div class="linha"><div><b>Sair</b><br><small>Encerra a sessão neste aparelho</small></div><button id="sair">Sair</button></div>
-      <div class="linha"><div><b>Apagar conta</b><br><small>Ação permanente, pede sua senha</small></div><button class="no" id="apagar">Apagar conta</button></div>
+      <div class="linha"><div><b>Apagar conta</b><br><small>Ação permanente, pede senha ou código</small></div><button class="no" id="apagar">Apagar conta</button></div>
     </section>
   </div>
 </div>
@@ -92,7 +92,7 @@ function mostrar(){
 function fazer(p,ok){
   aviso('Aguarde...');
   p.then(function(r){if(r&&r.error)throw r.error;aviso(ok);mostrar()})
-   .catch(function(e){aviso('Não foi possível concluir ('+(e.code||e.name||'erro')+').',true)});
+   .catch(function(e){aviso(e.code==='nome_em_uso'?'Esse nome de usuário já está em uso. Escolha outro.':'Não foi possível concluir ('+(e.code||e.name||'erro')+').',true)});
 }
 window.zoxPerfil=function(t){aviso(t);mostrar()};
 window.addEventListener('zox-conta',function(){setTimeout(mostrar)});
@@ -108,7 +108,7 @@ addEventListener('DOMContentLoaded',function(){
     fazer(sb().auth.registerPasskey(),'Face ID / Passkey ativado!')};
   $('fn').onsubmit=function(e){e.preventDefault();var n=$('apelido').value.trim();
     if(n.length<2)return aviso('Escolha um nome com 2 letras ou mais.',true);
-    fazer(sb().auth.updateUser({data:{apelido:n}}),'Nome salvo!')};
+    fazer(window.zoxNomeLivre(n).then(function(){return sb().auth.updateUser({data:{apelido:n}})}),'Nome salvo!')};
   $('trocar').onclick=function(){$('arq').click()};
   $('tirar').onclick=function(){fazer(sb().storage.from('avatars').remove([user.id+'/foto.jpg']).then(function(r){
     if(r.error)throw r.error;return sb().auth.updateUser({data:{foto:''}})}),'Foto removida.')};
@@ -126,6 +126,6 @@ addEventListener('DOMContentLoaded',function(){
 });
 })();
 </script>
-<script src="./conta.js?v=6"></script>
+<script src="./conta.js?v=9"></script>
 </body>
 </html>

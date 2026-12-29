@@ -54,13 +54,16 @@ var V = {
   esqueci: ['Recuperar senha', 'Enviaremos um código para o seu e-mail.', MAIL + main('Enviar código') + link('login', 'Voltar')],
   codigo: ['Digite o código', 'Se o e-mail tiver conta, o código chegará em instantes.', CODE + main('Verificar código') + link('reenviar', 'Reenviar código') + link('login', 'Voltar')],
   nova: ['Criar nova senha', 'Escolha sua nova senha.', NEW + main('Salvar nova senha')],
+  ok: ['Login realizado!', '', '<button type="button" class="b p" data-fechar>Continuar</button>'],
   conta: ['Minha conta', '', NICK + main('Salvar nome')
     + '<input id="f" type="file" accept="image/png,image/jpeg,image/webp" hidden>'
     + '<button type="button" class="b" data-pic>Alterar foto</button><button type="button" class="b" data-nopic>Remover foto</button>'
     + '<button type="button" class="b" data-go="nova">Alterar senha</button><button type="button" class="b" data-reg>Ativar Face ID / Passkey</button>'
     + '<button type="button" class="b" data-out>Sair</button><button type="button" class="b danger" data-go="apagar">Apagar conta</button>'],
+  apagarcodigo: ['Apagar conta', 'Digite o código que enviamos ao seu e-mail. Isso é permanente.', CODE
+    + '<button class="b danger" type="submit">Apagar minha conta</button><button type="button" class="l" data-cancel>Cancelar</button>'],
   apagar: ['Apagar conta', 'Isso é permanente. Digite sua senha para confirmar.', inp('k', 'password', 'Sua senha', 'current-password')
-    + '<button class="b danger" type="submit">Apagar minha conta</button>' + '<button type="button" class="l" data-cancel>Cancelar</button>']
+    + '<button class="b danger" type="submit">Apagar minha conta</button><button type="button" class="b" data-delmail>Sem senha? Confirmar por e-mail</button>' + '<button type="button" class="l" data-cancel>Cancelar</button>']
 };
 var view = 'login';
 function meta() { return (user && user.user_metadata) || {}; }
@@ -119,8 +122,10 @@ function pt(err) {
   if (c === 'webauthn_credential_exists') return 'Este aparelho já está cadastrado.';
   if (/rate_limit/.test(c)) return 'Muitas tentativas. Aguarde um pouco.';
   if (/abort|cancel|not allowed|timed out/i.test(m + err.name)) return 'Operação cancelada.';
+  if (c === 'nome_em_uso') return 'Esse nome de usuário já está em uso. Escolha outro.';
+  if (c === 'codigo_vencido') return 'O código venceu. Cancele e peça outro.';
   if (c === 'senha_errada') return 'Senha incorreta.';
-  if (c === 'sem_senha') return 'Sua conta não tem senha (login pelo Google). Crie uma em "Alterar senha".';
+  if (c === 'sem_senha') return 'Sua conta não tem senha (login pelo Google). Use "Confirmar por e-mail".';
   if (c === 'admin') return 'A conta de administrador não pode ser apagada.';
   if (c === 'webauthn_credential_not_found') return 'Entre com a senha e toque em "Ativar Face ID" primeiro.';
   return 'Não foi possível concluir (' + (c || err.name || 'erro') + '). Tente novamente.';
@@ -135,9 +140,23 @@ function run(p, ok) {
   }).catch(function (e) { msg(pt(e)); })
     .then(function () { all.forEach(function (b) { b.disabled = false; }); });
 }
+function livre(n) {
+  return sb.rpc('username_free', { nome: n }).then(function (r) { if (r.data === false) throw { code: 'nome_em_uso' }; });
+}
 function done(t) {
-  if (window.zoxPerfil) { dlg.close(); window.zoxPerfil(t); return; }
-  open('conta'); msg(t, true);
+  var entrou = /entrou|criada|confirmada/.test(t);
+  if (window.zoxPerfil) window.zoxPerfil(t);
+  if (entrou) return saudar(t);
+  if (window.zoxPerfil) return dlg.close();
+  if (view === 'conta') { open('conta'); return msg(t, true); }
+  saudar(t);
+}
+function saudar(t) {
+  open('ok');
+  var entrou = /entrou|criada|confirmada/.test(t);
+  dlg.querySelector('h2').textContent = entrou ? 'Login realizado!' : t;
+  dlg.querySelector('p').textContent = entrou ? 'Bem-vindo(a), ' + nick() + '. Você está conectado.' : 'Tudo certo com a sua conta.';
+  paintPhoto(dlg.querySelector('.av'));
 }
 
 function resend() {
@@ -152,6 +171,9 @@ dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); close(); });
 dlg.addEventListener('click', function (ev) {
   var t = ev.target.closest('button'); if (!t) return;
   if (t.classList.contains('x')) return close();
+  if (t.hasAttribute('data-delmail')) return run(sb.auth.signInWithOtp({ email: user.email, options: { shouldCreateUser: false } }),
+    function () { open('apagarcodigo'); });
+  if (t.hasAttribute('data-fechar')) return close();
   if (t.hasAttribute('data-cancel')) return window.zoxPerfil ? close() : open('conta');
   var go = t.dataset.go;
   if (go === 'reenviar') return resend();
@@ -162,6 +184,7 @@ dlg.addEventListener('click', function (ev) {
       return sb.auth.signInWithOAuth({ provider: 'google', options: { skipBrowserRedirect: true,
         redirectTo: location.origin + (framed ? '/' : location.pathname) } }).then(function (r) {
         if (r.error) throw r.error;
+        try { sessionStorage.setItem('zox_oauth', '1'); } catch (e) {}
         window.top.location.assign(r.data.url);  /* o Google não abre dentro da janela de suporte */
       });
     }));
@@ -185,7 +208,7 @@ dlg.addEventListener('submit', function (ev) {
   var s = val('s'), apelido = val('n').trim(), code = val('c').replace(/\D/g, '');
   if (dlg.querySelector('#s2') && s !== val('s2')) return msg('As senhas não são iguais.');
   if (dlg.querySelector('#n') && apelido.length < 2) return msg('Escolha um nome de usuário.');
-  if (view === 'conta') run(sb.auth.updateUser({ data: { apelido: apelido } }), function () { done('Nome salvo!'); });
+  if (view === 'conta') run(livre(apelido).then(function () { return sb.auth.updateUser({ data: { apelido: apelido } }); }), function () { done('Nome salvo!'); });
   else if (view === 'apagar') {
     var uid = user.id;
     run(sb.rpc('delete_my_account', { senha: val('k') }).then(function (r) {
@@ -194,12 +217,23 @@ dlg.addEventListener('submit', function (ev) {
       return sb.storage.from('avatars').remove([uid + '/foto.jpg']).then(function () { return sb.auth.signOut({ scope: 'local' }); });
     }), function () { dlg.close(); });
   }
+  else if (view === 'apagarcodigo') {
+    var id = user.id;
+    run(sb.auth.verifyOtp({ email: user.email, token: code, type: 'email' }).then(function (r) {
+      if (r.error) throw r.error;
+      return sb.rpc('delete_my_account_code');
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      if (r.data !== 'ok') throw { code: r.data };
+      return sb.storage.from('avatars').remove([id + '/foto.jpg']).then(function () { return sb.auth.signOut({ scope: 'local' }); });
+    }), function () { dlg.close(); });
+  }
   else if (view === 'login') run(sb.auth.signInWithPassword({ email: email, password: s }).then(function (r) {
     if (r.error && r.error.code === 'email_not_confirmed') { sb.auth.resend({ type: 'signup', email: email }); open('confirmar'); return {}; }
     if (!r.error) done('Você entrou!');
     return r;
   }));
-  else if (view === 'criar') run(sb.auth.signUp({ email: email, password: s, options: { data: { apelido: apelido } } }), function (d) {
+  else if (view === 'criar') run(livre(apelido).then(function () { return sb.auth.signUp({ email: email, password: s, options: { data: { apelido: apelido } } }); }), function (d) {
     d.session ? done('Conta criada!') : open('confirmar');
   });
   else if (view === 'confirmar') run(sb.auth.verifyOtp({ email: email, token: code, type: 'email' }), function () { done('Conta confirmada!'); });
@@ -218,6 +252,9 @@ sb.auth.onAuthStateChange(function (ev, session) {
   paintPhoto(btn); btn.classList.toggle('foto', !!user);
   if (user && !photo()) btn.textContent = nick().charAt(0).toUpperCase();  /* sem foto: inicial do nome */
   paintReview();
+  try {  /* voltou do Google: avisa que entrou */
+    if (user && !framed && sessionStorage.getItem('zox_oauth')) { sessionStorage.removeItem('zox_oauth'); setTimeout(function () { saudar('Você entrou!'); }); }
+  } catch (e) {}
   window.dispatchEvent(new CustomEvent('zox-conta', { detail: user ? { id: user.id, email: user.email, nome: nick() } : null }));
 });
 var q = new URLSearchParams(location.search);
@@ -225,6 +262,7 @@ if (q.get('error_description')) { open('login'); msg('O login não foi concluíd
 else if (rec()) sb.auth.getSession().then(function (r) { r.data.session ? open('nova') : rec(false); });
 window.zoxConta = sb;
 window.zoxAbrir = open;
+window.zoxNomeLivre = livre;
 window.zoxEntrar = function () { open('login'); };
 document.addEventListener('focusin', function (ev) { if (ev.target.id === 'rvN') paintReview(); });
 })();
