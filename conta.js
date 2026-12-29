@@ -63,7 +63,7 @@ var V = {
   apagarcodigo: ['Apagar conta', 'Digite o código que enviamos ao seu e-mail. Isso é permanente.', CODE
     + '<button class="b danger" type="submit">Apagar minha conta</button><button type="button" class="l" data-cancel>Cancelar</button>'],
   apagar: ['Apagar conta', 'Isso é permanente. Digite sua senha para confirmar.', inp('k', 'password', 'Sua senha', 'current-password')
-    + '<button class="b danger" type="submit">Apagar minha conta</button><button type="button" class="b" data-delmail>Sem senha? Confirmar por e-mail</button>' + '<button type="button" class="l" data-cancel>Cancelar</button>']
+    + '<button class="b danger" type="submit">Apagar minha conta</button><button type="button" class="b" data-delmail>Confirmar por e-mail</button>' + '<button type="button" class="l" data-cancel>Cancelar</button>']
 };
 var view = 'login';
 function meta() { return (user && user.user_metadata) || {}; }
