@@ -699,18 +699,31 @@ function tkSend(m){
    .then(function(){return tkPatch({updated_at:new Date().toISOString(),admin_unread:false,status:(!x||x.status==='aberto')?'andamento':x.status})}).then(loadTk)
 }
 function sum(st){return orders.filter(function(o){return o.status===st}).reduce(function(a,o){return a+Number(o.total||0)},0)}
-var acc=[];
+var acc=[],accT=[],accOpen={};
 function loadAcc(){
   $('#va').innerHTML='<div class="em">Carregando…</div>';
-  rest('rpc/admin_list_accounts',{method:'POST',body:'{}'}).then(function(r){return r.json()}).then(function(a){
-    acc=a;$('#va').innerHTML='<div class="bar"><input class="s" id="aq" placeholder="Buscar nome ou e-mail"></div><div id="al"></div>';
+  Promise.all([rest('rpc/admin_list_accounts',{method:'POST',body:'{}'}),rest('tickets?select=*&order=updated_at.desc&limit=1000')].map(function(p){return p.then(function(r){return r.json()})})).then(function(a){
+    acc=a[0];accT=a[1];$('#va').innerHTML='<div class="bar"><input class="s" id="aq" placeholder="Buscar nome ou e-mail"></div><div id="al"></div>';
     $('#aq').oninput=drawAcc;drawAcc()}).catch(function(e){$('#va').innerHTML='<div class="em">Não foi possível carregar. Rode o supabase-contas-v3.sql.</div>';showErr(e)});
 }
 function drawAcc(){
   var k=$('#aq').value.toLowerCase(),d=function(x){return x?new Date(x).toLocaleString('pt-BR'):'nunca'};
   var L=acc.filter(function(u){return (u.nome+' '+u.email).toLowerCase().indexOf(k)>=0});
-  $('#al').innerHTML=L.map(function(u){return '<div class="o"><div class="oh"><div class="c"><b>'+esc(u.nome||'Sem nome')+'</b><small>'+esc(u.email)+' • '+esc(u.login)+(u.confirmada?'':' • não confirmada')+'</small><small>Criada: '+d(u.criada)+' • Último acesso: '+d(u.ultimo_acesso)+'</small></div><button class="btn" data-rec="'+esc(u.email)+'">Copiar instruções de recuperação</button></div></div>'}).join('')||'<div class="em">Nenhuma conta.</div>';
+  $('#al').innerHTML=L.map(function(u){
+    var m=u.email.toLowerCase(),same=function(x){return String(x.email||'').toLowerCase()===m};
+    var T=accT.filter(same),P=orders.filter(same),dc=(T.concat(P).filter(function(x){return x.discord})[0]||{}).discord;
+    var info=function(k,v){return '<div><small>'+k+'</small>'+esc(v)+'</div>'};
+    return '<div class="o'+(accOpen[m]?' on':'')+'"><div class="oh" data-acc="'+esc(m)+'"><div class="c"><b>'+esc(u.nome||'Sem nome')+'</b><small>'+esc(u.email)+'</small></div><span>'+T.length+' ticket(s) • '+P.length+' pedido(s)</span></div><div class="od">'+
+      '<div class="g">'+info('Nome',u.nome||'Sem nome')+info('E-mail',u.email)+info('Discord',dc||'não informado')+info('Login',u.login+(u.confirmada?'':' (não confirmado)'))+info('Conta criada',d(u.criada))+info('Último acesso',d(u.ultimo_acesso))+'</div>'+
+      '<h4>Tickets</h4>'+(T.map(function(x){return '<div class="it"><span><b>'+esc(x.id)+'</b> • '+esc(x.subject)+'<br><small>'+esc((TS[x.status]||TS.aberto)[0])+' • aberto em '+d(x.created_at)+'</small></span><span><button class="btn" data-copy="'+esc(x.id)+'">Copiar protocolo</button> <button class="btn" data-ver="'+esc(x.id)+'">Ver ticket</button></span></div>'}).join('')||'<p>Nenhum ticket.</p>')+
+      '<h4 style="margin-top:1rem">Pedidos</h4>'+(P.map(function(o){return '<div class="it"><span><b>'+esc(o.id)+'</b> • '+esc((ST[o.status]||[o.status])[0])+'</span><span>'+fm(o.total)+' • '+d(o.created_at)+'</span></div>'}).join('')||'<p>Nenhum pedido com este e-mail.</p>')+
+      '<div class="ac"><button class="btn" data-rec="'+esc(u.email)+'">Copiar instruções de recuperação</button></div></div></div>'}).join('')||'<div class="em">Nenhuma conta.</div>';
 }
+document.addEventListener('click',function(e){
+  var h=e.target.closest('[data-acc]');if(h){accOpen[h.dataset.acc]=h.parentNode.classList.toggle('on');return}
+  var c=e.target.closest('[data-copy]');if(c){navigator.clipboard.writeText(c.dataset.copy).then(function(){c.textContent='Copiado!'});return}
+  var v=e.target.closest('[data-ver]');if(v){var x=accT.filter(function(y){return y.id===v.dataset.ver})[0];if(!tk.some(function(y){return y.id===x.id}))tk.push(x);setView('s');tkId=x.id;tkB='';tkM=[];loadMsgs()}
+});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-rec]');if(!b)return;
   navigator.clipboard.writeText('Para recuperar sua conta: acesse https://suportezoxcode.com.br, toque em Entrar > Esqueci minha senha e informe o e-mail '+b.dataset.rec+'. Você receberá um código.').then(function(){b.textContent='Copiado!'})});
 function cnt(st){return orders.filter(function(o){return st==='todos'||o.status===st}).length}

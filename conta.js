@@ -22,6 +22,7 @@ css.textContent = '#zc{box-sizing:border-box;position:fixed;inset:0;margin:auto;
 + '#zc .x{position:absolute;top:10px;right:14px;border:0;background:none;color:inherit;font-size:1.2rem}#zc .m{min-height:1.2em;margin:10px 0 0;text-align:center;color:#ef4444;opacity:1}#zc .m.ok{color:#16a34a}'
 + '#zc-btn{order:99;display:inline-grid;place-items:center;flex:none;cursor:pointer}#zc-btn.on{color:#3b8bff}';
 css.textContent += '.top #zc-btn{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;padding:0}';
+css.textContent += 'html body #zc-btn#zc-btn.foto{width:44px!important;height:44px!important;min-width:44px;padding:0!important;border-radius:50%!important;border:2px solid #3b8bff!important;background:#0066ff!important;overflow:hidden;color:#fff!important;font-weight:700;font-size:1.1rem}html body #zc-btn#zc-btn.foto img{width:100%!important;height:100%!important;border-radius:50%;object-fit:cover;display:block}';
 document.head.appendChild(css);
 
 var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>';
@@ -214,7 +215,9 @@ dlg.addEventListener('submit', function (ev) {
 sb.auth.onAuthStateChange(function (ev, session) {
   user = session ? session.user : null;
   label(user ? nick() : 'Entrar'); btn.classList.toggle('on', !!user);
-  paintPhoto(btn); paintReview();
+  paintPhoto(btn); btn.classList.toggle('foto', !!user);
+  if (user && !photo()) btn.textContent = nick().charAt(0).toUpperCase();  /* sem foto: inicial do nome */
+  paintReview();
   window.dispatchEvent(new CustomEvent('zox-conta', { detail: user ? { id: user.id, email: user.email, nome: nick() } : null }));
 });
 var q = new URLSearchParams(location.search);

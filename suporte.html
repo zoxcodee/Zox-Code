@@ -517,5 +517,5 @@ window.addEventListener('zox-conta',function(ev){
 setInterval(function(){if(!document.hidden&&cur)refreshOne(cur)},8000);
 setInterval(function(){if(document.hidden)return;T.forEach(function(x){if(x.id!==cur)getOne(x.id).then(function(){drawList();badge()})})},30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)T.forEach(function(x){refreshOne(x.id)})});
-</script><script src="./legal.js"></script><script src="./conta.js"></script>
+</script><script src="./legal.js"></script><script src="./conta.js?v=6"></script>
 </body></html>
