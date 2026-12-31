@@ -9,7 +9,7 @@ cap.innerHTML='<h2>Zox Code</h2><p>Sites, sistemas e bots feitos sob encomenda</
 var hint=document.createElement('a');hint.className='zx-hint';hint.href='#inicio';hint.textContent='Role para montar';
 stage.append(c,cap,hint);intro_.append(stage);
 if(hero)hero.before(intro_);else document.body.prepend(intro_);
-var nav=document.querySelector('.navbar');function medir(){var n=nav?nav.offsetHeight:0;stage.style.top=n+'px';stage.style.height='calc(100svh - '+n+'px)'}
+var nav=document.querySelector('.navbar');function medir(){var n=nav?nav.offsetHeight:0;stage.style.top=n+'px';stage.style.height='calc(100vh - '+n+'px)';stage.style.height='calc(100lvh - '+n+'px)'}
 medir();addEventListener('resize',medir);
 var TAU=Math.PI*2;
 function gear(N,R,spokes){
@@ -108,6 +108,11 @@ function draw(t){
   cur+=(scrollY-cur)*(still?1:.08);sx+=(mx-sx)*.05;sy+=(my-sy)*.05;
   heat=Math.min(1,heat*.92+Math.abs(scrollY-last)*.01);last=scrollY;
   var box=intro_.getBoundingClientRect();
+  /* cabeçalho e barra do celular na mesma cor enquanto a abertura está na tela */
+  var dentro=box.bottom>(nav?nav.offsetHeight:0),de=document.documentElement;
+  if(de.classList.contains('zx-na-abertura')!==dentro){de.classList.toggle('zx-na-abertura',dentro);
+    var tc=document.querySelector('meta[name="theme-color"]');
+    if(tc)tc.content=dentro?getComputedStyle(de).getPropertyValue('--zx-fundo').trim():'#14141a'}
   if(box.bottom<0){requestAnimationFrame(draw);return}
   var goal=still?1:Math.max(0,Math.min(1,-box.top/Math.max(1,box.height-stage.clientHeight)));
   prog+=(goal-prog)*(still?1:.06);
