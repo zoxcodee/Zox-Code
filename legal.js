@@ -76,6 +76,15 @@ if($('#pane')){
  },true);
 }
 
+/* e-mail: nunca abre dentro da janela do suporte. No PC abre o Gmail em nova aba; no celular, o app de e-mail */
+window.addEventListener('click',function(e){
+ var a=e.target.closest&&e.target.closest('a[href^="mailto:"]');if(!a)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ var h=a.getAttribute('href'),to=h.slice(7).split('?')[0];
+ if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))window.open(h,'_blank');
+ else window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(decodeURIComponent(to)),'_blank','noopener');
+},true);
+
 /* consentimento nos formulários */
 var SEND='#rvB,[data-a="s2"],#ct';
 function consent(){all(SEND).forEach(function(b){if(b.previousElementSibling&&b.previousElementSibling.classList.contains('zx-ok'))return;var l=d.createElement('label');l.className='zx-ok';l.innerHTML='<input type="checkbox"><span>Li a <a href="'+base+'privacidade" target="_self">Política de privacidade</a> e os <a href="'+base+'termos">Termos de uso</a> e autorizo o uso dos dados para este envio.</span>';b.parentNode.insertBefore(l,b)})}
