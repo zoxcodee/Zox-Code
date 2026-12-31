@@ -100,7 +100,16 @@ function open(v) {
   view = v;
   dlg.innerHTML = '<button type="button" class="x" aria-label="Fechar">✕</button><div class="av">' + ICON + '</div><h2>' + V[v][0] + '</h2><p></p><form>' + V[v][2] + '</form><p class="m" role="alert"></p>';
   dlg.querySelector('p').textContent = v === 'conta' && user ? user.email : V[v][1];
-  var e = dlg.querySelector('#e'); if (e) e.value = email;
+  if (v === 'nova' && user && !rec()) {
+    var f = dlg.querySelector('form');
+    f.insertAdjacentHTML('afterbegin', inp('atual', 'password', 'Senha atual', 'current-password'));
+    f.insertAdjacentHTML('beforeend', link('esqueci', 'Esqueci minha senha'));
+  }
+  if (user && (v === 'esqueci' || v === 'codigo')) {  /* já logado: usa o e-mail da conta e volta para a troca */
+    email = user.email;
+    var volta = dlg.querySelector('[data-go="login"]'); if (volta) volta.dataset.go = 'nova';
+  }
+  var e = dlg.querySelector('#e'); if (e) { e.value = email; e.readOnly = !!user; }
   if (v === 'conta') { dlg.querySelector('#n').value = nick(); paintPhoto(dlg.querySelector('.av'));
     dlg.querySelector('#f').onchange = function () { if (this.files[0]) sendPhoto(this.files[0]); }; }
   if (!dlg.open) dlg.showModal();
@@ -248,7 +257,15 @@ dlg.addEventListener('submit', function (ev) {
     run(sb.auth.verifyOtp({ email: email, token: code, type: 'recovery' }).then(function (r) { if (r.error) rec(false); return r; }),
       function () { open('nova'); });
   }
-  else if (view === 'nova') run(sb.auth.updateUser({ password: s }), function () { rec(false); done('Senha alterada!'); });
+  else if (view === 'nova') {
+    var atual = dlg.querySelector('#atual') ? val('atual') : '';
+    var troca = !atual ? sb.auth.updateUser({ password: s })
+      : sb.auth.signInWithPassword({ email: user.email, password: atual }).then(function (r) {  /* confere a senha atual */
+          if (r.error) throw r.error.code === 'invalid_credentials' ? { code: 'senha_errada' } : r.error;
+          return sb.auth.updateUser({ password: s, current_password: atual });
+        });
+    run(troca, function () { rec(false); done('Senha alterada!'); });
+  }
 });
 
 sb.auth.onAuthStateChange(function (ev, session) {
