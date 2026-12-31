@@ -1285,7 +1285,7 @@ html{-webkit-text-size-adjust:100%}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="./zox-ui.css">
-<link rel="stylesheet" href="./zox-glass.css">
+<link rel="stylesheet" href="./zox-glass.css?v=2">
 <script src="./zox-glass.js" defer></script>
 </head>
 <body data-theme="light">
@@ -1907,6 +1907,10 @@ var bg=document.createElement('button');bg.className='zx-burger';bg.setAttribute
 bg.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
 bg.onclick=function(){mm.style.top=nav.offsetHeight+'px';mm.classList.toggle('on')};
 if(nr)nr.appendChild(bg);
+document.addEventListener('pointerdown',function(e){if(mm.classList.contains('on')&&!mm.contains(e.target)&&!bg.contains(e.target))mm.classList.remove('on')},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')mm.classList.remove('on')});
+/* barra no celular: mantem a opcao ativa visivel */
+var nc=$('.nav-center');if(nc)new MutationObserver(function(){var a=nc.querySelector('a.on');if(a&&nc.scrollWidth>nc.clientWidth)nc.scrollTo({left:a.offsetLeft-(nc.clientWidth-a.offsetWidth)/2,behavior:'smooth'})}).observe(nc,{subtree:true,attributes:true,attributeFilter:['class']});
 mm.addEventListener('click',function(e){if(e.target.tagName==='A')mm.classList.remove('on')});
 /* scrollspy */
 var secs=all('#inicio,.cat');
@@ -2761,6 +2765,7 @@ window.zoxDiscordName = function () {
 
       <h3>10. Fale com a gente</h3>
       <p>Dúvidas sobre privacidade? E-mail: <a href="mailto:suportezoxcode@gmail.com">suportezoxcode@gmail.com</a> · WhatsApp: <a href="https://wa.me/5519981469785" target="_blank" rel="noopener noreferrer">(19) 98146-9785</a>.</p>
+      <button type="button" data-zxpv-close onclick="setTimeout(function(){var p=document.getElementById('privacidade');if(window.zxVoltar&&p&&!p.classList.contains('zx-off'))zxVoltar()},0)" style="min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#0066ff;color:#fff;font:600 .95rem system-ui,sans-serif;cursor:pointer">← Voltar</button>
     </div>
   </div>
 </div>
@@ -2796,10 +2801,10 @@ window.zoxDiscordName = function () {
 })();
 </script>
 <script src="./engrenagem.js"></script>
-<script src="./legal.js"></script>
+<script src="./legal.js?v=2"></script>
 <script src="./vendor/gsap.min.js"></script>
 <script src="./vendor/ScrollTrigger.min.js"></script>
 <script src="./zox-motion.js"></script>
-<script src="./conta.js?v=10"></script>
+<script src="./conta.js?v=11"></script>
 </body>
 </html>

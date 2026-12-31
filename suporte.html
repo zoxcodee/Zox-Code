@@ -179,7 +179,7 @@ html body .zx-foot{display:none!important}
 .ch-h .btn:hover{background:rgba(255,255,255,.08);color:#fff}
 .ch-h .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 .ch-h .pill{display:inline-flex;align-items:center;height:24px;padding:0 .6rem;font-weight:600}
-</style><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('emb')</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script><link rel="stylesheet" href="./zox-glass.css">
+</style><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('emb')</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script><link rel="stylesheet" href="./zox-glass.css?v=2">
 <script src="./zox-glass.js" defer></script>
 </head><body><div class="top"><b>Central de Suporte<small>Zox Code</small></b><button class="btn" data-go="home">Meus tickets</button><button class="btn p" style="margin:0" data-go="new">+ Novo ticket</button><button class="btn" data-go="track">Protocolo</button></div><div class="main"><div class="side" id="list"></div><div class="chat" id="pane"></div></div><script>
 var ZC=(function(){
@@ -517,5 +517,5 @@ window.addEventListener('zox-conta',function(ev){
 setInterval(function(){if(!document.hidden&&cur)refreshOne(cur)},8000);
 setInterval(function(){if(document.hidden)return;T.forEach(function(x){if(x.id!==cur)getOne(x.id).then(function(){drawList();badge()})})},30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)T.forEach(function(x){refreshOne(x.id)})});
-</script><script src="./legal.js"></script><script src="./conta.js?v=10"></script>
+</script><script src="./legal.js?v=2"></script><script src="./conta.js?v=11"></script>
 </body></html>

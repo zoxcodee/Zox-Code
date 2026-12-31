@@ -48,7 +48,7 @@ var SOCIAL = '<button type="button" class="b" data-o="google">Continuar com Goog
 var NICK = inp('n', 'text', 'Nome de usuário', 'nickname', 'minlength="2" maxlength="30"');
 var V = {
   login: ['Entrar', '', MAIL + inp('s', 'password', 'Senha', 'current-password') + main('Entrar') + SOCIAL
-    + '<button type="button" class="b" data-pk>Entrar com Face ID / Passkey</button>' + link('esqueci', 'Esqueci minha senha') + link('criar', 'Criar uma conta')],
+    + '<button type="button" class="b" data-pk>Entrar com biometria</button>' + link('esqueci', 'Esqueci minha senha') + link('criar', 'Criar uma conta')],
   criar: ['Criar conta', '', NICK + MAIL + NEW + main('Criar conta') + SOCIAL + link('login', 'Já tenho conta')],
   confirmar: ['Confirme seu e-mail', 'Digite o código que enviamos.', CODE + main('Confirmar') + link('reenviar', 'Reenviar código') + link('login', 'Voltar')],
   esqueci: ['Recuperar senha', 'Enviaremos um código para o seu e-mail.', MAIL + main('Enviar código') + link('login', 'Voltar')],
@@ -58,7 +58,7 @@ var V = {
   conta: ['Minha conta', '', NICK + main('Salvar nome')
     + '<input id="f" type="file" accept="image/png,image/jpeg,image/webp" hidden>'
     + '<button type="button" class="b" data-pic>Alterar foto</button><button type="button" class="b" data-nopic>Remover foto</button>'
-    + '<button type="button" class="b" data-go="nova">Alterar senha</button><button type="button" class="b" data-reg>Ativar Face ID / Passkey</button>'
+    + '<button type="button" class="b" data-go="nova">Alterar senha</button><button type="button" class="b" data-reg>Ativar login por biometria</button>'
     + '<button type="button" class="b" data-out>Sair</button><button type="button" class="b danger" data-go="apagar">Apagar conta</button>'],
   apagarcodigo: ['Apagar conta', 'Digite o código que enviamos ao seu e-mail. Isso é permanente.', CODE
     + '<button class="b danger" type="submit">Apagar minha conta</button><button type="button" class="l" data-cancel>Cancelar</button>'],
@@ -118,7 +118,7 @@ function pt(err) {
   if (c === 'otp_expired') return 'Código errado ou vencido.';
   if (c === 'weak_password') return 'Senha fraca. Use letras e números.';
   if (c === 'same_password') return 'Use uma senha diferente da atual.';
-  if (c === 'passkey_disabled') return 'Face ID ainda não foi ativado no sistema.';
+  if (c === 'passkey_disabled') return 'O login por biometria ainda não foi ativado no sistema.';
   if (c === 'webauthn_credential_exists') return 'Este aparelho já está cadastrado.';
   if (/rate_limit/.test(c)) return 'Muitas tentativas. Aguarde um pouco.';
   if (/abort|cancel|not allowed|timed out/i.test(m + err.name)) return 'Operação cancelada.';
@@ -127,8 +127,13 @@ function pt(err) {
   if (c === 'senha_errada') return 'Senha incorreta.';
   if (c === 'sem_senha') return 'Sua conta não tem senha (login pelo Google). Use "Confirmar por e-mail".';
   if (c === 'admin') return 'A conta de administrador não pode ser apagada.';
-  if (c === 'webauthn_credential_not_found') return 'Entre com a senha e toque em "Ativar Face ID" primeiro.';
+  if (c === 'webauthn_credential_not_found') return 'Entre com a senha e toque em "Ativar login por biometria" primeiro.';
   return 'Não foi possível concluir (' + (c || err.name || 'erro') + '). Tente novamente.';
+}
+/* aparelho já vinculado não é erro */
+function jaVinculado(r) {
+  var e = r && r.error;
+  return e && /PREVIOUSLY_REGISTERED|credential_exists/.test(e.code || '') ? { data: 'ja' } : r;
 }
 function run(p, ok) {
   msg('Aguarde...', true);
@@ -193,10 +198,10 @@ dlg.addEventListener('click', function (ev) {
   if (t.hasAttribute('data-nopic')) return run(sb.storage.from('avatars').remove([user.id + '/foto.jpg']).then(function () {
     return sb.auth.updateUser({ data: { foto: '' } }); }), function () { done('Foto removida.'); });
   if (t.hasAttribute('data-pk') || t.hasAttribute('data-reg')) {
-    if (!window.PublicKeyCredential || /Instagram|FBAN|FBAV|Discord|; wv\)/.test(navigator.userAgent)) return msg('Abra o site no Safari ou no Chrome para usar o Face ID.');
+    if (!window.PublicKeyCredential || /Instagram|FBAN|FBAV|Discord|; wv\)/.test(navigator.userAgent)) return msg('Abra o site no Safari ou no Chrome para usar a biometria.');
     return t.hasAttribute('data-pk')
       ? run(sb.auth.signInWithPasskey(), function () { done('Você entrou!'); })
-      : run(sb.auth.registerPasskey(), function () { msg('Face ID / Passkey ativado!', true); });
+      : run(sb.auth.registerPasskey().then(jaVinculado), function (d) { msg(d === 'ja' ? 'A biometria já está ativada neste aparelho.' : 'Login por biometria ativado!', true); });
   }
   if (t.hasAttribute('data-out')) return run(sb.auth.signOut({ scope: 'local' }), function () { dlg.close(); });
 });

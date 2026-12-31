@@ -61,7 +61,7 @@ input{width:100%;font-size:16px;margin:.4rem 0 .8rem}
     </section>
     <section class="card"><h2>Segurança</h2>
       <div class="linha"><div><b>Senha</b><br><small>Troque a senha da sua conta</small></div><button id="senha">Alterar senha</button></div>
-      <div class="linha"><div><b>Face ID / Passkey</b><br><small>Entre sem digitar a senha</small></div><button id="pk">Ativar neste aparelho</button></div>
+      <div class="linha"><div><b>Login com biometria</b><br><small>Entre sem digitar a senha</small></div><button id="pk">Ativar neste aparelho</button></div>
     </section>
     <section class="card"><h2>Conta</h2>
       <div class="linha"><div><b>Sair</b><br><small>Encerra a sessão neste aparelho</small></div><button id="sair">Sair</button></div>
@@ -104,8 +104,12 @@ addEventListener('DOMContentLoaded',function(){
   $('apagar').onclick=function(){window.zoxAbrir('apagar')};
   $('sair').onclick=function(){fazer(sb().auth.signOut({scope:'local'}),'Você saiu.')};
   $('pk').onclick=function(){
-    if(!window.PublicKeyCredential)return aviso('Abra o site no Safari ou no Chrome para usar o Face ID.',true);
-    fazer(sb().auth.registerPasskey(),'Face ID / Passkey ativado!')};
+    if(!window.PublicKeyCredential)return aviso('Abra o site no Safari ou no Chrome para usar a biometria.',true);
+    fazer(sb().auth.registerPasskey().then(function(r){
+      var c=r&&r.error&&r.error.code||'';
+      if(/PREVIOUSLY_REGISTERED|credential_exists/.test(c)){setTimeout(function(){aviso('A biometria já está ativada neste aparelho.')});return {data:null}}
+      if(!r.error)setTimeout(function(){aviso('Login por biometria ativado!')});
+      return r}))};
   $('fn').onsubmit=function(e){e.preventDefault();var n=$('apelido').value.trim();
     if(n.length<2)return aviso('Escolha um nome com 2 letras ou mais.',true);
     fazer(window.zoxNomeLivre(n).then(function(){return sb().auth.updateUser({data:{apelido:n}})}),'Nome salvo!')};
@@ -126,6 +130,6 @@ addEventListener('DOMContentLoaded',function(){
 });
 })();
 </script>
-<script src="./conta.js?v=10"></script>
+<script src="./conta.js?v=11"></script>
 </body>
 </html>

@@ -505,3 +505,13 @@ html body input[type=file]::file-selector-button{
   html body *:not(#zg){animation-duration:.01ms!important;animation-iteration-count:1!important}
   .zg-lens{transition-duration:.01ms!important}
 }
+
+/* ---------- Barra de categorias também no celular ---------- */
+@media(max-width:900px){
+  html body .navbar:not(#zg){flex-wrap:wrap;row-gap:8px}
+  html body .navbar .nav-center:not(#zg){display:flex!important;order:10;flex:0 0 100%!important;width:100%;min-width:0;box-sizing:border-box;
+    justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:4px}
+  html body .nav-center:not(#zg)::-webkit-scrollbar{display:none}
+  html body .nav-center a:not(#zg){flex:0 0 auto;white-space:nowrap;font-size:.72rem;padding:.42rem .5rem!important}
+  .zg-lens{top:4px;bottom:4px}
+}
