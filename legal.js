@@ -60,6 +60,22 @@ if(views.length){
  addEventListener('popstate',route);addEventListener('hashchange',route);route();
 }
 
+/* Suporte: política e termos abrem por cima, sem sair do ticket */
+if($('#pane')){
+ var cs=d.createElement('style');cs.textContent='.zx-leg{margin:auto;padding:0;overflow:hidden;width:min(560px,94vw);height:85vh}.zx-leg[open]{display:flex;flex-direction:column}.zx-leg-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #2c303b}.zx-leg-h h2{flex:1;margin:0}.zx-leg-x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #2c303b;background:transparent;color:#fff;font-size:18px;cursor:pointer}.zx-leg-b{flex:1;overflow:auto;padding:4px 18px 20px}.zx-leg-b h3{margin:18px 0 6px}.zx-leg-b p{margin:0 0 10px}.zx-leg-b ul{margin:0 0 10px;padding-left:20px}';d.head.appendChild(cs);
+ window.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href]'),m=a&&/#(privacidade|termos)$/.exec(a.getAttribute('href'));if(!m)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  var k=m[1],g=d.createElement('dialog');g.className='zx-dlg zx-leg';g.setAttribute('aria-labelledby','zx-leg-t');
+  g.innerHTML='<div class="zx-leg-h"><h2 id="zx-leg-t">'+P[k][0]+'</h2><button type="button" class="zx-leg-x" aria-label="Fechar">✕</button></div><div class="zx-leg-b" tabindex="0">'+P[k][1].map(function(x){return '<h3>'+x[0]+'</h3><p>'+x[1]+'</p>'}).join('')+'</div>';
+  d.body.appendChild(g);g.querySelector('.zx-leg-x').onclick=function(){g.close()};g.addEventListener('close',function(){g.remove()});g.showModal();
+  /* privacidade: usa o mesmo texto completo do site, se conseguir carregar */
+  if(k==='privacidade'&&window.fetch)fetch('index.html').then(function(r){return r.ok?r.text():''}).then(function(t){
+   var c=t&&new DOMParser().parseFromString(t,'text/html').querySelector('#zxpv .zxpv-bd');if(!c)return;
+   c.querySelectorAll('button,script').forEach(function(b){b.remove()});g.querySelector('.zx-leg-b').innerHTML=c.innerHTML}).catch(function(){});
+ },true);
+}
+
 /* consentimento nos formulários */
 var SEND='#rvB,[data-a="s2"],#ct';
 function consent(){all(SEND).forEach(function(b){if(b.previousElementSibling&&b.previousElementSibling.classList.contains('zx-ok'))return;var l=d.createElement('label');l.className='zx-ok';l.innerHTML='<input type="checkbox"><span>Li a <a href="'+base+'privacidade" target="_self">Política de privacidade</a> e os <a href="'+base+'termos">Termos de uso</a> e autorizo o uso dos dados para este envio.</span>';b.parentNode.insertBefore(l,b)})}
