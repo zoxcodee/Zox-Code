@@ -114,7 +114,7 @@ function draw(t){
     var tc=document.querySelector('meta[name="theme-color"]');
     if(tc)tc.content=dentro?getComputedStyle(de).getPropertyValue('--zx-fundo').trim():'#14141a'}
   if(box.bottom<0){requestAnimationFrame(draw);return}
-  var goal=still?1:Math.max(0,Math.min(1,-box.top/Math.max(1,box.height-stage.clientHeight)));
+  var goal=Math.max(0,Math.min(1,-box.top/Math.max(1,box.height-stage.clientHeight)));
   prog+=(goal-prog)*(still?1:.06);
   var p=prog,asp=w/h,q0=Math.max(0,Math.min(1,(.65-p)/.45)),open=q0*q0*(3-2*q0);
   var a=p*5+(still?0:t*.00012);

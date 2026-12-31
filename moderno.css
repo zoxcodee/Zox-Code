@@ -24,7 +24,6 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 .zx-cap h2{margin:0 0 .5rem;font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.035em;color:#fff}
 .zx-cap p{margin:0;font-size:clamp(1rem,2vw,1.2rem);color:#b8c2d6}
 .zx-hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;color:#b8c2d6;font-size:.9rem;text-decoration:none;transition:opacity .3s}
-@media (prefers-reduced-motion:reduce){#zx-intro{height:100vh}.zx-hint{display:none}}
 @media (max-width:600px){.zx-cap{bottom:17%;padding:0 2rem}.zx-hint{bottom:12%}}
 /* ícones */
 .zx-ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
