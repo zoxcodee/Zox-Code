@@ -515,3 +515,22 @@ html body input[type=file]::file-selector-button{
   html body .nav-center a:not(#zg){flex:0 0 auto;white-space:nowrap;font-size:.72rem;padding:.42rem .5rem!important}
   .zg-lens{top:4px;bottom:4px}
 }
+
+/* ---------- Modo claro: barra e menu claros de verdade (antes ficavam cinza) ---------- */
+html:not([data-theme="dark"]):not(.zg-dark) .navbar:not(#zg),
+html:not([data-theme="dark"]):not(.zg-dark) .zx-mm:not(#zg){
+  --zgc-fill:rgba(244,247,255,.9);--zgc-ink:#141821;--zgc-rim:rgba(20,30,60,.12);
+  --zgc-hi:#fff;--zgc-lo:rgba(255,255,255,.7);--zgc-edge:rgba(30,45,90,.16);--zgc-drop:rgba(30,50,100,.18);
+}
+html:not([data-theme="dark"]):not(.zg-dark) body .navbar:not(#zg):not(#zg2){
+  background:rgba(255,255,255,.95)!important;border-bottom:1px solid rgba(20,30,60,.12)!important;box-shadow:0 8px 24px -16px rgba(20,30,60,.35)!important}
+html:not([data-theme="dark"]):not(.zg-dark) body .nav-center:not(#zg):not(#zg2){background:#eef1f8;box-shadow:inset 0 0 0 1px rgba(20,30,60,.1)}
+html:not([data-theme="dark"]):not(.zg-dark) body .nav-center a:not(#zg):not(#zg2){color:#2b3242!important;text-shadow:none}
+html:not([data-theme="dark"]):not(.zg-dark) body .nav-center a.on:not(#zg):not(#zg2){color:#fff!important}
+html:not([data-theme="dark"]):not(.zg-dark) body .nav-center .zg-lens{background:#0066ff}
+html:not([data-theme="dark"]):not(.zg-dark) body .zx-mm:not(#zg):not(#zg2){background:rgba(255,255,255,.97)!important;box-shadow:inset 0 0 0 1px rgba(20,30,60,.12),0 28px 60px -20px rgba(20,30,60,.35)!important}
+html:not([data-theme="dark"]):not(.zg-dark) body .zx-mm a:not(#zg):not(#zg2){color:#141821!important}
+html:not([data-theme="dark"]):not(.zg-dark) body .zx-mm a.on:not(#zg):not(#zg2){color:#fff!important;background:#0066ff!important}
+/* logo tem partes brancas: fundo escuro no modo claro; menu acima dos botões flutuantes */
+html:not([data-theme="dark"]):not(.zg-dark) .navbar #site-logo{background:#10131a;border-radius:12px;padding:3px;box-sizing:border-box}
+html body .zx-mm:not(#zg){z-index:100000!important}
