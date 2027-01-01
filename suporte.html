@@ -32,6 +32,7 @@ input.f:focus,textarea.f:focus,.zc-bar textarea:focus{outline:0;border-color:var
 .zc-b{display:flex;margin-bottom:.45rem}.zc-b>div{max-width:min(84%,520px);padding:.5rem .75rem;border-radius:14px 14px 14px 4px;background:var(--s2);word-break:break-word;font-size:.92rem;line-height:1.45}
 .zc-b.me{justify-content:flex-end}.zc-b.me>div{background:#0b3d91;border-radius:14px 14px 4px 14px}
 .zc-b small{display:block;color:rgba(255,255,255,.5);font-size:.68rem;margin-top:.25rem}
+.zc-b small{align-items:center;gap:4px}.zc-tk{width:17px;height:11px;flex:none;fill:none;stroke:rgba(255,255,255,.65);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.zc-tk.lido{stroke:#5ee7ff;stroke-width:2.2}
 .zc-t{white-space:pre-wrap}.zc-t a{color:#7db3ff}
 .zc-img{display:block;max-width:100%;max-height:260px;border-radius:10px;cursor:zoom-in;margin-bottom:.3rem}
 .zc-b audio{display:block;width:min(260px,100%);height:40px;margin-bottom:.2rem}
@@ -251,6 +252,9 @@ function thread(list,fn){var out='',ld='',i,m,o,same=function(a,b){return a&&b&&
   for(i=0;i<list.length;i++){m=list[i];var at=m.at||m.created_at,dk=dayKey(at);if(dk!==ld){ld=dk;out+='<div class="zc-day"><span>'+E(dayLbl(at))+'</span></div>'}
     o=fn(m);out+=bubble(m,o.mine,o.who,{first:!same(list[i-1],m),last:!same(m,list[i+1])})}
   return out}
+function ticks(m){
+  var t=m.pending?'Enviando (ainda não enviado)':m.read_at?'Visto':'Enviado, ainda não visto';
+  return '<svg class="zc-tk'+(m.read_at?' lido':'')+'" viewBox="0 0 17 11" role="img" aria-label="'+t+'"><title>'+t+'</title><path d="'+(m.pending?'M4 6l3 3 6-7':'M1 6l3 3 6-7M7.5 8.5l.5.5 7-7')+'"/></svg>'}
 function bubble(m,mine,who,o){
   var c='',u=ok(m.file_url)?E(m.file_url):'';
   if(u&&m.kind==='image')c+='<img class="zc-img" src="'+u+'" alt="'+E(m.file_name)+'" loading="lazy">';
@@ -258,7 +262,7 @@ function bubble(m,mine,who,o){
   else if(u)c+='<a class="zc-file" href="'+u+'" target="_blank" rel="noopener" download="'+E(m.file_name)+'">📎<span>'+E(m.file_name||'arquivo')+'</span><small>'+fs(m.file_size)+'</small></a>';
   if(m.body)c+='<div class="zc-t">'+lk(m.body)+'</div>';
   var f1=!o||o.first!==false,l1=!o||o.last!==false;
-  return '<div class="zc-b'+(mine?' me':'')+(f1?' first':'')+(l1?' last':'')+'"><div>'+(f1&&!mine?'<span class="zc-who">'+E(who)+'</span>':'')+c+(l1?'<small>'+hm(m.at||m.created_at)+'</small>':'')+'</div></div>'
+  return '<div class="zc-b'+(mine?' me':'')+(f1?' first':'')+(l1?' last':'')+'"><div>'+(f1&&!mine?'<span class="zc-who">'+E(who)+'</span>':'')+c+(l1||mine?'<small>'+hm(m.at||m.created_at)+(mine?ticks(m):'')+'</small>':'')+'</div></div>'
 }
 document.addEventListener('click',function(e){var i=e.target.closest&&e.target.closest('.zc-img');if(!i)return;var o=document.createElement('div');o.className='zc-lb';o.innerHTML='<img src="'+i.src+'" alt="">';o.onclick=function(){o.remove()};document.body.appendChild(o)});
 function shrink(f){return new Promise(function(res){
@@ -427,7 +431,7 @@ function pill(s){return '<span class="pill" style="color:'+s[1]+';border-color:'
 function badge(){var n=0;T.forEach(function(x){n+=unread(x.id)});document.title=(n?'('+n+') ':'')+'Suporte — Zox Code'}
 function gone(id){T=T.filter(function(x){return x.id!==id});delete D[id];delete seen[id];sv('zox_tks',T);sv('zox_seen',seen);try{var o=ld('zox_tk',null);if(o&&o.id===id)localStorage.removeItem('zox_tk')}catch(e){}if(cur===id)home();else{drawList();badge()}}
 function getOne(id){return rpc('get_ticket',{tid:id,mail:mail(id)}).then(function(t){if(t)D[id]=t;else gone(id);return t}).catch(function(){})}
-function refreshOne(id){return getOne(id).then(function(){if(cur===id&&D[id]){seen[id]=adm(D[id]);sv('zox_seen',seen);updateChat()}drawList();badge()})}
+function refreshOne(id){return getOne(id).then(function(){if(cur===id&&D[id]){seen[id]=adm(D[id]);sv('zox_seen',seen);updateChat();marcarVisto(id)}drawList();badge()})}
 function subAll(){T.forEach(function(x){ZC.sub('ticket-'+x.id,function(){refreshOne(x.id)})})}
 function drawList(){
   var L=T.slice().sort(function(a,b){var x=D[a.id],y=D[b.id];return((y&&y.updated_at)||'')>((x&&x.updated_at)||'')?1:-1});
@@ -448,18 +452,24 @@ function buildChat(){
   else ZC.composer($('#cf'),{tid:function(){return cur},send:send});
   fillMsgs(true)
 }
+var PEND=[];
+function vendo(){if(document.hidden)return false;var fr=null;try{fr=window.frameElement}catch(e){}return !fr||parent.getComputedStyle(fr).visibility!=='hidden'}
+function marcarVisto(id){var t=D[id];if(cur!==id||!t||!vendo()||!t.messages.some(function(m){return m.author==='admin'&&!m.read_at}))return;rpc('mark_ticket_read',{tid:id,mail:mail(id)}).catch(function(){})}
 function fillMsgs(force){
   var m=$('#msgs'),t=D[cur];if(!m||!t)return;var near=force||m.scrollHeight-m.scrollTop-m.clientHeight<140;
-  var h=ZC.thread(t.messages,function(x){var me=x.author==='cliente';return{mine:me,who:me?'Você':'Suporte Zox Code'}});
+  var h=ZC.thread(t.messages.concat(PEND.filter(function(p){return p.tid===cur})),function(x){var me=x.author==='cliente';return{mine:me,who:me?'Você':'Suporte Zox Code'}});
   if(m._h!==h){m._h=h;m.innerHTML=h;window.zplPaint&&zplPaint()}
   if(near)m.scrollTop=m.scrollHeight
 }
 function updateChat(){var t=D[cur];if(!t)return;if(built!==cur+(t.status==='fechado'?':c':':o'))return buildChat();fillMsgs(false);var h=$('#hp');if(h)h.innerHTML=pill(ST[t.status]||ST.aberto)}
 function send(m){
-  var id=cur;
+  var id=cur,p={tid:id,author:'cliente',body:m.body||'',kind:m.kind,file_url:m.file_url,file_name:m.file_name,file_size:m.file_size,duration:m.duration,at:new Date().toISOString(),pending:true};
+  var tirar=function(){var i=PEND.indexOf(p);if(i>=0)PEND.splice(i,1)};
+  PEND.push(p);fillMsgs(true);
   return rpc('reply_ticket',{tid:id,mail:mail(id),msg:m.body||'',k:m.kind,furl:m.file_url||null,fname:m.file_name||null,fsize:m.file_size||null,dur:m.duration||null}).then(function(r){
     if(r==='fechado'){refreshOne(id);throw{msg:'Este ticket foi fechado.'}}
-    if(r!=='ok')throw{};return refreshOne(id)})
+    if(r!=='ok')throw{};return getOne(id).then(function(){tirar();refreshOne(id)})})
+    .catch(function(e){tirar();fillMsgs(false);throw e})
 }
 function newForm(){
   cur='';built='';
